@@ -1,10 +1,100 @@
+@model PantallaReporte
 @{
     ViewData["Title"] = "Generar reportes";
+    var desde = Model.Desde?.ToString("yyyy-MM-dd");
+    var hasta = Model.Hasta?.ToString("yyyy-MM-dd");
 }
 
 <partial name="_Menu" />
 
-<h1>Generar reportes</h1>
+<h1>Generar reportes: defensas del período</h1>
 
-<p>Defensas del período: oficio, tribunal, universidad y fecha, con descarga en Excel.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="desde">Desde</label>
+        <input type="date" class="form-control" id="desde" name="desde" value="@desde" required />
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="hasta">Hasta</label>
+        <input type="date" class="form-control" id="hasta" name="hasta" value="@hasta" required />
+    </div>
+    <div class="col-md-6">
+        <button type="submit" class="btn btn-primary">Generar</button>
+        @if (Model.Reporte != null)
+        {
+            <a class="btn btn-outline-success" asp-action="Excel" asp-route-tipo="defensas" asp-route-desde="@desde" asp-route-hasta="@hasta">Descargar Excel</a>
+        }
+    </div>
+</form>
+
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+@if (Model.Reporte is { } reporte)
+{
+    var porTribunal = reporte.Filas
+        .GroupBy(f => f[1])
+        .Select(g => (Tribunal: g.Key, Defensas: g.Count(), PorPagar: g.Count(f => f[4] == "PorPagar")))
+        .OrderByDescending(t => t.Defensas)
+        .ThenBy(t => t.Tribunal)
+        .ToList();
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    <h2 class="card-subtitle mb-1">Defensas</h2>
+                    <p class="card-text">@reporte.Totales.GetValueOrDefault("Defensas")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    <h2 class="card-subtitle mb-1">Tribunales distintos</h2>
+                    <p class="card-text">@reporte.Totales.GetValueOrDefault("Tribunales distintos")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (reporte.Filas.Count == 0)
+    {
+        <p class="text-muted">No hay defensas entre esas fechas.</p>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-5">
+                <h2 class="h6">Defensas por tribunal</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead><tr><th>Tribunal</th><th>Defensas</th><th>Por pagar</th></tr></thead>
+                        <tbody>
+                            @foreach (var t in porTribunal)
+                            {
+                                <tr><td>@t.Tribunal</td><td>@t.Defensas</td><td>@t.PorPagar</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-7">
+                <h2 class="h6">Detalle</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead><tr>@foreach (var c in reporte.Columnas) { <th>@c</th> }</tr></thead>
+                        <tbody>
+                            @foreach (var f in reporte.Filas)
+                            {
+                                <tr>@foreach (var celda in f) { <td>@(celda == "PorPagar" ? "Por pagar" : celda)</td> }</tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+}

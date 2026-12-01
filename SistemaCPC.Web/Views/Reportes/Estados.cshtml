@@ -1,10 +1,41 @@
+@model PantallaReporte
 @{
     ViewData["Title"] = "Afiliados por estado";
+    var estados = new[] { "Activo", "Inactivo", "Renunciado", "Fallecido" };
 }
 
 <partial name="_Menu" />
 
 <h1>Generar reportes: afiliados por estado</h1>
 
-<p>Cantidad de afiliados activos, inactivos, renunciados y fallecidos, con su deuda.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+@if (Model.Reporte is { } reporte)
+{
+    var resumen = estados
+        .Select(e => (Estado: e, Cantidad: reporte.Totales.GetValueOrDefault(e),
+            Deuda: reporte.Filas.Where(f => f[2] == e).Sum(f => Math.Max(0, Formato.Numero(f[3])))))
+        .ToList();
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <p class="mb-0">Afiliados registrados: <strong>@reporte.Filas.Count</strong></p>
+        <a class="btn btn-outline-success" asp-action="Excel" asp-route-tipo="estados">Descargar Excel</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <thead><tr><th>Estado</th><th>Afiliados</th><th>Deuda (Bs)</th></tr></thead>
+            <tbody>
+                @foreach (var r in resumen)
+                {
+                    <tr><td><span class="badge @Formato.ColorEstado(r.Estado)">@r.Estado</span></td><td>@r.Cantidad</td><td>@Formato.Bs(r.Deuda)</td></tr>
+                }
+            </tbody>
+            <tfoot><tr><th>Total</th><th>@resumen.Sum(r => r.Cantidad)</th><th>@Formato.Bs(resumen.Sum(r => r.Deuda))</th></tr></tfoot>
+        </table>
+    </div>
+    <p class="text-muted small">La deuda suma lo que debe cada afiliado; los saldos a favor no se restan. El Excel trae el detalle por afiliado.</p>
+}

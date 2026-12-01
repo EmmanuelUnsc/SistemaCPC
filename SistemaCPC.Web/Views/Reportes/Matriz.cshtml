@@ -1,10 +1,60 @@
+@model PantallaReporte
 @{
     ViewData["Title"] = "Matriz de afiliados";
+    var pagina = (int)(ViewData["Pagina"] ?? 1);
+    var paginas = (int)(ViewData["Paginas"] ?? 1);
+    var desde = (int)(ViewData["Desde"] ?? 0);
+    var primera = Math.Max(1, Math.Min(pagina - 2, paginas - 4));
+    var ultima = Math.Min(paginas, primera + 4);
 }
 
 <partial name="_Menu" />
 
 <h1>Generar reportes: matriz de afiliados</h1>
 
-<p>Una fila por afiliado: registro, nombre, fecha de afiliación, contacto, profesión, estado, deuda y meses adeudados.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+@if (Model.Reporte is { } reporte)
+{
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <p class="mb-0">Una fila por afiliado con su estado, su deuda y los meses adeudados.</p>
+        <a class="btn btn-outline-success" asp-action="Excel" asp-route-tipo="matriz">Descargar Excel</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <thead><tr>@foreach (var c in reporte.Columnas) { <th>@c</th> }</tr></thead>
+            <tbody>
+                @foreach (var f in reporte.Filas)
+                {
+                    <tr>
+                        <td>@f[0]</td><td>@f[1]</td><td>@f[2]</td>
+                        <td><span class="badge @Formato.ColorEstado(f[3])">@f[3]</span></td>
+                        <td class="text-nowrap">@Formato.Bs(Formato.Numero(f[4]))</td><td>@f[5]</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <p class="text-muted small mb-0">Afiliados @desde a @(desde + reporte.Filas.Count - 1) de @ViewData["Total"].</p>
+        @if (paginas > 1)
+        {
+            <nav aria-label="Páginas de la matriz">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="1">Primera</a></li>
+                    <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@(pagina - 1)">Anterior</a></li>
+                    @for (var i = primera; i <= ultima; i++)
+                    {
+                        <li class="page-item @(i == pagina ? "active" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@i">@i</a></li>
+                    }
+                    <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@(pagina + 1)">Siguiente</a></li>
+                    <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@paginas">Última</a></li>
+                </ul>
+            </nav>
+        }
+    </div>
+}

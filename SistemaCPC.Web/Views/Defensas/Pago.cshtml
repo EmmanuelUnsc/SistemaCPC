@@ -1,5 +1,7 @@
+@model PantallaPagoDefensa
 @{
     ViewData["Title"] = "Pagar defensa";
+    var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
 }
 
 <ul class="nav nav-pills mb-3">
@@ -9,5 +11,80 @@
 
 <h1>Pagar defensa</h1>
 
-<p>Se elige una defensa por pagar y se registra el recibo; la defensa pasa a Pagada.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <h2 class="h6">Defensas por pagar</h2>
+        @if (Model.PorPagar.Count == 0)
+        {
+            <p class="text-muted">No hay defensas por pagar.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped seleccionable align-middle">
+                    <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Tribunal</th></tr></thead>
+                    <tbody>
+                        @foreach (var d in Model.PorPagar)
+                        {
+                            <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-tribunal="@d.Tribunal">
+                                <td>@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted small">@Model.PorPagar.Count defensas por pagar. Elija una y registre el recibo con el que se le paga al tribunal.</p>
+        }
+    </div>
+    <div class="col-md-5">
+        <h2 class="h6">Recibo</h2>
+        <form asp-action="Pagar" method="post" class="row g-2">
+            <input type="hidden" id="f-id" name="id" />
+            <div class="col-6">
+                <label class="form-label" for="f-oficio">Defensa</label>
+                <input class="form-control" id="f-oficio" readonly />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="f-tribunal">Tribunal</label>
+                <input class="form-control" id="f-tribunal" readonly />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="f-recibo">Número de recibo</label>
+                <input class="form-control" id="f-recibo" name="numeroRecibo" maxlength="20" required />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="f-fecha">Fecha</label>
+                <input type="date" class="form-control" id="f-fecha" name="fecha" value="@hoy" max="@hoy" required />
+            </div>
+            <div class="col-6">
+                <label class="form-label" for="f-monto">Monto (Bs)</label>
+                <input class="form-control" id="f-monto" name="monto" inputmode="decimal" value="@Model.MontoPorDefensa.ToString("0.##")" required />
+            </div>
+            <div class="col-12">
+                <div class="form-text mb-2">Un recibo físico puede pagar varias defensas: registre el mismo número en cada una.</div>
+                <button type="submit" class="btn btn-success">Registrar pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Pagadas.Count > 0)
+{
+    <h2 class="h6 mt-4">Defensas pagadas</h2>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped align-middle">
+            <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Tribunal</th><th>Recibo</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.Pagadas)
+                {
+                    <tr><td>@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td><td>@d.NumeroRecibo</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

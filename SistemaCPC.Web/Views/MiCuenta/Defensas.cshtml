@@ -1,8 +1,118 @@
+@model SaldoTribunal?
 @{
     ViewData["Title"] = "Mis defensas";
 }
 
 <h1>Mis defensas como tribunal</h1>
 
-<p>Defensas por pagar, deuda de aportes y saldo neto con el Colegio.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+@if (Model != null)
+{
+    var porPagar = Model.Defensas.Where(d => d.Estado == "PorPagar").ToList();
+    var pagadas = Model.Defensas.Where(d => d.Estado == "Pagada").ToList();
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    <h2 class="card-subtitle mb-1">Defensas por pagar</h2>
+                    <p class="card-text">@Model.DefensasPorPagar</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    <h2 class="card-subtitle mb-1">Saldo de defensas</h2>
+                    <p class="card-text">@Formato.Bs(Model.MontoPorCobrar)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    @if (Model.DeudaAportes < 0)
+                    {
+                        <h2 class="card-subtitle mb-1">Saldo a favor en aportes</h2>
+                        <p class="card-text text-success">@Formato.Bs(-Model.DeudaAportes)</p>
+                    }
+                    else
+                    {
+                        <h2 class="card-subtitle mb-1">Deuda de aportes</h2>
+                        <p class="card-text">@Formato.Bs(Model.DeudaAportes)</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card cpc-dato h-100">
+                <div class="card-body">
+                    <h2 class="card-subtitle mb-1">Saldo neto</h2>
+                    <p class="card-text @(Model.SaldoNeto > 0 ? "text-success" : Model.SaldoNeto < 0 ? "text-danger" : "")">@Formato.Bs(Model.SaldoNeto)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.SaldoNeto > 0)
+    {
+        <div class="alert alert-success">Saldo neto a su favor: el Colegio le debe @Formato.Bs(Model.SaldoNeto).</div>
+    }
+    else if (Model.SaldoNeto < 0)
+    {
+        <div class="alert alert-warning">Saldo neto en contra: usted debe @Formato.Bs(-Model.SaldoNeto) al Colegio.</div>
+    }
+    else
+    {
+        <div class="alert alert-secondary">Su saldo está en cero: ni usted ni el Colegio deben nada.</div>
+    }
+
+    <div class="row">
+        <div class="col-md-6">
+            <h2 class="h6">Defensas por pagar</h2>
+            @if (porPagar.Count == 0)
+            {
+                <p class="text-muted">No tiene defensas por pagar.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in porPagar)
+                            {
+                                <tr><td>@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+        <div class="col-md-6">
+            <h2 class="h6">Defensas pagadas</h2>
+            @if (pagadas.Count == 0)
+            {
+                <p class="text-muted">Todavía no tiene defensas pagadas.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped align-middle">
+                        <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in pagadas)
+                            {
+                                <tr><td>@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}

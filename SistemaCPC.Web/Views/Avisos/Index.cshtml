@@ -1,8 +1,62 @@
+@model List<AvisoDatos>
 @{
     ViewData["Title"] = "Gestionar avisos";
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
 }
 
 <h1>Gestionar avisos</h1>
 
-<p>Publicar, editar y retirar avisos con fecha de vencimiento para los afiliados.</p>
-<div class="alert alert-info">Disponible en el Sprint 3.</div>
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger">@ViewData["Error"]</div>
+}
+
+<div class="mb-4">
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">Todavía no hay avisos publicados.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-striped seleccionable align-middle">
+                <thead><tr><th>Título</th><th>Publicado</th><th>Vence</th><th>Publicado por</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr data-id="@a.Id" data-titulo="@a.Titulo" data-mensaje="@a.Mensaje" data-vencimiento="@a.FechaVencimiento.ToString("yyyy-MM-dd")">
+                            <td>@a.Titulo</td><td>@Formato.Fecha(a.FechaPublicacion)</td><td>@Formato.Fecha(a.FechaVencimiento)</td><td>@a.PublicadoPor</td>
+                            <td><span class="badge @(a.FechaVencimiento >= hoy ? "text-bg-success" : "text-bg-secondary")">@(a.FechaVencimiento >= hoy ? "Vigente" : "Vencido")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small">Elija un aviso para editarlo o retirarlo. Los afiliados ven los avisos vigentes en su estado de cuenta.</p>
+    }
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Datos del aviso</h2>
+    <button type="button" class="btn btn-success" data-limpiar>Nuevo aviso</button>
+</div>
+
+<form asp-action="Guardar" method="post" class="row g-3">
+    <input type="hidden" id="f-id" name="id" />
+    <div class="col-md-8">
+        <label class="form-label" for="f-titulo">Título</label>
+        <input class="form-control" id="f-titulo" name="titulo" maxlength="120" required />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="f-vencimiento">Vence el</label>
+        <input type="date" class="form-control" id="f-vencimiento" name="fechaVencimiento" min="@hoy.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="f-mensaje">Mensaje</label>
+        <textarea class="form-control" id="f-mensaje" name="mensaje" rows="4" maxlength="1000" required></textarea>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <button type="submit" class="btn btn-outline-danger" asp-action="Retirar" formnovalidate>Retirar</button>
+    </div>
+</form>

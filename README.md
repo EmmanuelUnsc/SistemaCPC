@@ -167,7 +167,13 @@ Un afiliado solo puede ver su propia información (RF-02).
 | GET | `/api/reportes/matriz` | CU-09 Matriz de afiliados | Directorio | Builder |
 | GET | `/api/reportes/{tipo}/excel` | CU-09 Descargar en Excel (`defensas`, `estados`, `matriz`) | Directorio | Builder + Adapter |
 | GET | `/api/defensas` | CU-07 Gestionar defensas (consulta) | Directorio | |
-| POST | `/api/defensas` | CU-07 Registrar defensa | Directorio | Chain of Responsibility |
+| GET | `/api/defensas/{id}` | CU-07 Ver una defensa (404 si no existe) | Directorio | |
+| POST | `/api/defensas` | CU-07 Registrar defensa (con `advertencias` si el tribunal está inactivo, RF-26) | Directorio | Chain of Responsibility |
+| PUT | `/api/defensas/{id}` | CU-07 Corregir defensa (RF-08; 409 si está pagada y se cambia el tribunal) | Directorio | Chain of Responsibility |
+| POST | `/api/defensas/{id}/pago` | CU-07 Pagar defensa con un recibo (RF-10; 404 si no existe, 409 si ya está pagada; queda en la bitácora) | Directorio | |
+| GET | `/api/avisos` | Avisos, incluidos los vencidos (RF-22) | Directorio | |
+| GET | `/api/avisos/vigentes` | Avisos que vencen hoy o después (RF-22) | Con sesión | |
+| POST / PUT / DELETE | `/api/avisos`, `/api/avisos/{id}` | Publicar, editar y retirar avisos (RF-22) | Directorio | |
 | POST | `/api/ajustes` | CU-10 Registrar ajuste | Superadministrador | Decorator |
 | GET | `/api/ajustes/bitacora` | Bitácora de ajustes y correcciones | Directorio | |
 
@@ -205,6 +211,8 @@ Cada patrón está marcado en el código con un comentario `// Patrón …`.
 | `Ajustes` | `Id` | Cada ajuste es de un afiliado y lo registra un superadministrador |
 | `Bitacora` | `Id` | Registro de cada ajuste y corrección de pago, con los valores anterior y nuevo |
 | `FotosAfiliados` | `AfiliadoId` | Una foto por afiliado (uno a uno) |
+| `RecibosDefensas` | `Id` | El recibo con que se pagó una defensa (uno a cero o uno); un recibo físico que paga varias defensas repite su número en cada registro |
+| `Avisos` | `Id` | Cada aviso lo publica un miembro del directorio (`MiembroDirectorioId`); vigente hasta su fecha de vencimiento |
 | `Parametros` | `Id` | Una sola fila: aporte mensual, monto por defensa, umbral de inactividad y tope de defensas |
 
 La deuda se calcula en bolivianos, como en el Excel del Colegio: meses desde el inicio de cobro (hasta la baja, si hay) ×
@@ -217,6 +225,8 @@ aporte mensual − pagos − ajustes. Si es negativa, es saldo a favor. El afili
   - CU-01 Iniciar sesión, con token para la API y sesión que se cierra tras 15 minutos de inactividad (RNF-03).
   - Afiliado: Mi estado de cuenta (meses adeudados por año, total o saldo a favor e historial de pagos) y Pagar (pago simulado).
   - Directorio: Afiliados (registrar, editar, foto y baja) y Pagos (registrar un recibo de oficina y corregir un pago).
+  - Directorio: Defensas (registrar, corregir y pagar con recibo), Reportes (defensas del período, afiliados por estado y
+    matriz, con descarga en Excel) y Avisos (publicar, editar y retirar).
   - Superadministrador: Ajustes, con la bitácora.
-- La API ya registra defensas (CU-07) y genera los reportes de CU-09, pero esas pantallas, la del saldo de tribunal (CU-03)
-  y la de avisos todavía muestran datos de ejemplo (Sprint 3).
+  - Afiliado tribunal: Mis defensas, con el saldo de defensas, la deuda de aportes y el saldo neto (CU-03).
+  - Afiliado: los avisos vigentes en Mi estado de cuenta.

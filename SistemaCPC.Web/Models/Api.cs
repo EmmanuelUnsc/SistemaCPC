@@ -19,6 +19,54 @@ public record AjusteRegistrado(string Tipo, decimal Monto, string Motivo, DateOn
 
 public record RegistroBitacora(DateTime Fecha, string Usuario, string Motivo, decimal ValorAnterior, decimal ValorNuevo);
 
+public record DefensaDatos(int Id, string NumeroOficio, string Universidad, string Carta, DateOnly Fecha,
+    string RegistroTribunal, string Tribunal, string Estado, string? NumeroRecibo);
+
+public record DefensaGuardada(int Id, string NumeroOficio, string Tribunal, List<string> Advertencias);
+
+public record ReciboDefensaRegistrado(int DefensaId, string NumeroOficio, string NumeroRecibo, DateOnly Fecha,
+    decimal Monto, string Tribunal, decimal SaldoAnterior, decimal SaldoNuevo);
+
+public record DefensaDelTribunal(string NumeroOficio, string Universidad, DateOnly Fecha, string Estado);
+
+public record SaldoTribunal(string Registro, string Nombre, int DefensasPorPagar, decimal MontoPorCobrar,
+    decimal DeudaAportes, decimal SaldoNeto, List<DefensaDelTribunal> Defensas);
+
+public record AvisoDatos(int Id, string Titulo, string Mensaje, DateOnly FechaPublicacion, DateOnly FechaVencimiento,
+    string PublicadoPor);
+
+public record ParametrosDatos(decimal AporteMensual, decimal MontoPorDefensa, int UmbralInactividad, int TopeDefensasMes);
+
+public class ReporteDatos
+{
+    public string Titulo { get; set; } = string.Empty;
+    public DateOnly? Desde { get; set; }
+    public DateOnly? Hasta { get; set; }
+    public List<string> Columnas { get; set; } = new();
+    public List<List<string>> Filas { get; set; } = new();
+    public Dictionary<string, int> Totales { get; set; } = new();
+}
+
+public class PantallaDefensas
+{
+    public List<DefensaDatos> Defensas { get; set; } = new();
+    public List<AfiliadoDatos> Tribunales { get; set; } = new();
+}
+
+public class PantallaPagoDefensa
+{
+    public List<DefensaDatos> PorPagar { get; set; } = new();
+    public List<DefensaDatos> Pagadas { get; set; } = new();
+    public decimal MontoPorDefensa { get; set; }
+}
+
+public class PantallaReporte
+{
+    public ReporteDatos? Reporte { get; set; }
+    public DateOnly? Desde { get; set; }
+    public DateOnly? Hasta { get; set; }
+}
+
 public class PantallaPagos
 {
     public string? Registro { get; set; }
@@ -52,6 +100,9 @@ public class FormularioAfiliado
 public static class Formato
 {
     public static string Bs(decimal monto) => $"Bs {monto:0.##}";
+    public static decimal Numero(string texto) =>
+        decimal.TryParse(texto.Replace(',', '.'), System.Globalization.NumberStyles.Number,
+            System.Globalization.CultureInfo.InvariantCulture, out var numero) ? numero : 0;
     public static string Fecha(DateOnly fecha) => fecha.ToString("dd/MM/yyyy");
     public static string Fecha(DateTime fecha) => fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
     public static string ColorEstado(string estado) => estado switch

@@ -18,7 +18,9 @@ public class MiCuentaController : Controller
     public async Task<IActionResult> Index()
     {
         var estado = await _api.Obtener<EstadoCuenta>($"api/estado-cuenta/{User.Identity!.Name}");
+        var avisos = await _api.Obtener<List<AvisoDatos>>("api/avisos/vigentes");
         ViewData["Error"] = estado.Error;
+        ViewData["Avisos"] = avisos.Datos ?? new List<AvisoDatos>();
         return View(estado.Datos);
     }
 
@@ -46,7 +48,7 @@ public class MiCuentaController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    public IActionResult Defensas()
+    public async Task<IActionResult> Defensas()
     {
         if (!User.HasClaim("EsTribunal", "true"))
         {
@@ -54,6 +56,8 @@ public class MiCuentaController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        return View();
+        var saldo = await _api.Obtener<SaldoTribunal>($"api/estado-cuenta/{User.Identity!.Name}/tribunal");
+        ViewData["Error"] = saldo.Error;
+        return View(saldo.Datos);
     }
 }

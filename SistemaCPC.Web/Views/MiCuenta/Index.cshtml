@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Mi estado de cuenta";
     string Rango(List<string> meses) => meses.Count == 1 ? meses[0] : $"{meses[0]} a {meses[^1]}";
+    var avisos = ViewData["Avisos"] as List<AvisoDatos> ?? new();
 }
 
 <h1>Mi estado de cuenta</h1>
@@ -112,7 +113,23 @@
             <a class="btn btn-primary btn-lg w-100 mb-4" asp-action="Pagar">Pagar mi deuda</a>
 
             <h2 class="h6">Avisos vigentes</h2>
-            <p class="text-muted">Sin avisos.</p>
+            @if (avisos.Count == 0)
+            {
+                <p class="text-muted">Sin avisos.</p>
+            }
+            else
+            {
+                @foreach (var aviso in avisos)
+                {
+                    <div class="card mb-2">
+                        <div class="card-body">
+                            <h3 class="card-title h6 mb-1">@aviso.Titulo</h3>
+                            <p class="card-text mb-1" style="white-space: pre-line;">@aviso.Mensaje</p>
+                            <p class="card-text text-muted small">Vigente hasta el @Formato.Fecha(aviso.FechaVencimiento)</p>
+                        </div>
+                    </div>
+                }
+            }
         </div>
     </div>
 }

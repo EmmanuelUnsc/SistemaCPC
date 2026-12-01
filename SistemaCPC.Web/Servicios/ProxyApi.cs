@@ -43,6 +43,12 @@ public class ProxyApi
         return await Leer<T>(await api.SendAsync(new HttpRequestMessage(metodo, ruta) { Content = JsonContent.Create(cuerpo) }));
     }
 
+    public async Task<RespuestaApi<object>> Eliminar(string ruta)
+    {
+        var api = await Cliente();
+        return await Leer<object>(await api.DeleteAsync(ruta));
+    }
+
     public async Task<RespuestaApi<object>> EnviarArchivo(string ruta, string campo, IFormFile archivo)
     {
         var api = await Cliente();
