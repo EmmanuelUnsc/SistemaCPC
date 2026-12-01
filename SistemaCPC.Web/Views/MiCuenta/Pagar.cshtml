@@ -8,34 +8,41 @@
 
 @if (ViewData["Error"] != null)
 {
-    <div class="alert alert-danger">@ViewData["Error"]</div>
+    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
 }
 
 @if (Model != null)
 {
-    <p>Deuda actual: <strong>@Formato.Bs(Model.Deuda)</strong> (@Model.MesesAdeudados meses) &nbsp;|&nbsp; Aporte mensual: @Formato.Bs(Model.AporteMensual)</p>
+    <dl class="cpc-ficha">
+        <div><dt>Deuda actual</dt><dd>@Formato.Bs(Model.Deuda)</dd></div>
+        <div><dt>Meses adeudados</dt><dd>@Model.MesesAdeudados</dd></div>
+        <div><dt>Aporte mensual</dt><dd>@Formato.Bs(Model.AporteMensual)</dd></div>
+    </dl>
 
-    <div class="row g-4 align-items-start">
-        <div class="col-md-4">
-            <div class="border rounded d-flex align-items-center justify-content-center text-muted" style="height: 220px;">QR de prueba</div>
-        </div>
-        <div class="col-md-8">
-            <form asp-action="Pagar" method="post">
-                <div class="row g-2 align-items-end mb-3">
-                    <div class="col-6 col-md-4">
-                        <label class="form-label" for="meses">Meses a pagar</label>
-                        <input type="number" class="form-control" id="meses" name="mesesCubiertos" min="1" max="120" value="@meses"
-                               data-aporte="@Model.AporteMensual" required />
+    <div class="cpc-panel">
+        <div class="row g-4 align-items-start">
+            <div class="col-md-5 col-lg-4">
+                <div class="cpc-qr">QR de prueba</div>
+            </div>
+            <div class="col-md-7 col-lg-8">
+                <form asp-action="Pagar" method="post">
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-6 col-lg-4">
+                            <label class="form-label" for="meses">Meses a pagar</label>
+                            <input type="number" class="form-control" id="meses" name="mesesCubiertos" min="1" max="120" value="@meses"
+                                   data-aporte="@Model.AporteMensual" required />
+                        </div>
+                        <div class="col-6 col-lg-4">
+                            <div class="cpc-monto-pagar"><span>Monto</span><strong id="monto">@Formato.Bs(meses * Model.AporteMensual)</strong></div>
+                        </div>
                     </div>
-                    <div class="col-6 col-md-4">
-                        <p class="mb-2">Monto: <strong id="monto">@Formato.Bs(meses * Model.AporteMensual)</strong></p>
+                    <div class="alert alert-secondary">Pago simulado: no se mueve dinero real. Al confirmar, se genera el recibo y el saldo se actualiza.</div>
+                    <div class="cpc-acciones">
+                        <button type="submit" class="btn btn-primary btn-lg">Confirmar pago</button>
+                        <a class="btn btn-outline-secondary btn-lg" asp-action="Index">Cancelar</a>
                     </div>
-                </div>
-                <p>Pago simulado: no se mueve dinero real.</p>
-                <p>Al confirmar, se genera el recibo y el saldo se actualiza.</p>
-                <button type="submit" class="btn btn-success me-2">Confirmar pago</button>
-                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 }

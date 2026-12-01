@@ -3,81 +3,101 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#214291" />
     <title>@ViewData["Title"] - CPC</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
-    @{
-        var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
-        var accion = ViewContext.RouteData.Values["action"]?.ToString();
-        string Activa(string c, string? a = null) =>
-            controlador == c && (a == null || accion == a) ? "nav-link active" : "nav-link";
-    }
-    <header class="mb-4">
-        <div class="cpc-barra">
-            <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2 py-2">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="~/img/logo-cpc.png" alt="Logo del Colegio" class="cpc-logo" />
-                    <div class="cpc-nombre">
-                        <div class="fw-semibold">Colegio de Profesionales en Comunicación</div>
-                        <div class="small">Sistema de gestión</div>
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    string Activa(string c, string? a = null) =>
+        controlador == c && (a == null || accion == a) ? "nav-link active" : "nav-link";
+    var conSesion = User.Identity?.IsAuthenticated == true;
+    var nombreUsuario = User.FindFirst("Nombre")?.Value;
+}
+<body class="@(conSesion ? "cpc-app" : "cpc-acceso")">
+    <a class="cpc-saltar" href="#contenido">Ir al contenido</a>
+    @if (conSesion)
+    {
+        <header class="cpc-cabecera">
+            <nav class="navbar navbar-expand-lg p-0 flex-column align-items-stretch" aria-label="Menú principal">
+                <div class="cpc-barra">
+                    <div class="container d-flex align-items-center gap-3">
+                        <div class="cpc-marca">
+                            <img src="~/img/logo-cpc.png" alt="Logo del Colegio" class="cpc-logo" />
+                            <div class="cpc-nombre">
+                                <span class="cpc-nombre-principal">Colegio de Profesionales en Comunicación</span>
+                                <span class="cpc-nombre-sub">Santa Cruz · Sistema de gestión</span>
+                            </div>
+                        </div>
+                        <div class="cpc-usuario d-none d-lg-flex">
+                            <span class="cpc-usuario-nombre">@nombreUsuario</span>
+                            <span class="cpc-usuario-registro">Registro @User.Identity!.Name</span>
+                        </div>
+                        <button class="navbar-toggler cpc-menu-boton" type="button" data-bs-toggle="collapse" data-bs-target="#cpc-menu"
+                                aria-controls="cpc-menu" aria-expanded="false" aria-label="Abrir el menú">
+                            <span class="cpc-menu-icono" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span>Menú</span>
+                        </button>
                     </div>
                 </div>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <span class="cpc-usuario small">@User.FindFirst("Nombre")?.Value (@User.Identity.Name)</span>
-                }
-            </div>
-        </div>
-
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <div class="cpc-menu">
-                <div class="container">
-                <ul class="nav">
-                    @if (User.IsInRole("Directorio"))
-                    {
-                        <li class="nav-item"><a class="@Activa("Afiliados")" asp-controller="Afiliados" asp-action="Index">Afiliados</a></li>
-                        <li class="nav-item"><a class="@Activa("Pagos")" asp-controller="Pagos" asp-action="Index">Pagos</a></li>
-                        <li class="nav-item"><a class="@Activa("Defensas")" asp-controller="Defensas" asp-action="Index">Defensas</a></li>
-                        <li class="nav-item"><a class="@Activa("Reportes")" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
-                        <li class="nav-item"><a class="@Activa("Avisos")" asp-controller="Avisos" asp-action="Index">Avisos</a></li>
-                        <li class="nav-item"><a class="@Activa("Ajustes")" asp-controller="Ajustes" asp-action="Index">@(User.IsInRole("Superadministrador") ? "Ajustes" : "Bitácora")</a></li>
-                    }
-                    @if (User.IsInRole("Afiliado"))
-                    {
-                        <li class="nav-item"><a class="@(controlador == "MiCuenta" && accion != "Defensas" ? "nav-link active" : "nav-link")" asp-controller="MiCuenta" asp-action="Index">Mi estado de cuenta</a></li>
-                            @if (User.HasClaim("EsTribunal", "true"))
+                <div class="collapse navbar-collapse cpc-menu" id="cpc-menu">
+                    <div class="container cpc-menu-contenido">
+                        <div class="cpc-usuario-movil d-lg-none">
+                            <span class="cpc-usuario-nombre">@nombreUsuario</span>
+                            <span class="cpc-usuario-registro">Registro @User.Identity!.Name</span>
+                        </div>
+                        <ul class="navbar-nav">
+                            @if (User.IsInRole("Directorio"))
                             {
-                                <li class="nav-item"><a class="@Activa("MiCuenta", "Defensas")" asp-controller="MiCuenta" asp-action="Defensas">Mis defensas</a></li>
+                                <li class="nav-item"><a class="@Activa("Afiliados")" asp-controller="Afiliados" asp-action="Index">Afiliados</a></li>
+                                <li class="nav-item"><a class="@Activa("Pagos")" asp-controller="Pagos" asp-action="Index">Pagos</a></li>
+                                <li class="nav-item"><a class="@Activa("Defensas")" asp-controller="Defensas" asp-action="Index">Defensas</a></li>
+                                <li class="nav-item"><a class="@Activa("Reportes")" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
+                                <li class="nav-item"><a class="@Activa("Avisos")" asp-controller="Avisos" asp-action="Index">Avisos</a></li>
+                                <li class="nav-item"><a class="@Activa("Ajustes")" asp-controller="Ajustes" asp-action="Index">@(User.IsInRole("Superadministrador") ? "Ajustes" : "Bitácora")</a></li>
                             }
-                    }
-                    <li class="nav-item">
-                        <form asp-controller="Cuenta" asp-action="Logout" method="post">
-                            <button type="submit" class="nav-link">Cerrar sesión</button>
+                            @if (User.IsInRole("Afiliado"))
+                            {
+                                <li class="nav-item"><a class="@(controlador == "MiCuenta" && accion != "Defensas" ? "nav-link active" : "nav-link")" asp-controller="MiCuenta" asp-action="Index">Mi estado de cuenta</a></li>
+                                @if (User.HasClaim("EsTribunal", "true"))
+                                {
+                                    <li class="nav-item"><a class="@Activa("MiCuenta", "Defensas")" asp-controller="MiCuenta" asp-action="Defensas">Mis defensas</a></li>
+                                }
+                            }
+                        </ul>
+                        <form asp-controller="Cuenta" asp-action="Logout" method="post" class="cpc-salir">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Cerrar sesión</button>
                         </form>
-                    </li>
-                </ul>
+                    </div>
                 </div>
-            </div>
-        }
-    </header>
+            </nav>
+        </header>
+    }
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @if (TempData["Mensaje"] != null)
-            {
-                <div class="alert alert-success">@TempData["Mensaje"]</div>
-            }
-            @if (TempData["Error"] != null && User.Identity?.IsAuthenticated == true)
-            {
-                <div class="alert alert-danger">@TempData["Error"]</div>
-            }
-            @RenderBody()
-        </main>
-    </div>
+    <main role="main" id="contenido" class="@(conSesion ? "container cpc-contenido" : "cpc-contenido-acceso")">
+        @if (TempData["Mensaje"] != null)
+        {
+            <div class="alert alert-success" role="status">@TempData["Mensaje"]</div>
+        }
+        @if (TempData["Error"] != null && conSesion)
+        {
+            <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
+        }
+        @RenderBody()
+    </main>
+
+    @if (conSesion)
+    {
+        <footer class="cpc-pie">
+            <div class="container">Colegio de Profesionales en Comunicación de Santa Cruz</div>
+        </footer>
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

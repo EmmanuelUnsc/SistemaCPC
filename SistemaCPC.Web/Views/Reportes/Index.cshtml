@@ -9,7 +9,7 @@
 
 <h1>Generar reportes: defensas del período</h1>
 
-<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+<form asp-action="Index" method="get" class="cpc-panel row g-3 mx-0 align-items-end">
     <div class="col-6 col-md-3">
         <label class="form-label" for="desde">Desde</label>
         <input type="date" class="form-control" id="desde" name="desde" value="@desde" required />
@@ -18,18 +18,18 @@
         <label class="form-label" for="hasta">Hasta</label>
         <input type="date" class="form-control" id="hasta" name="hasta" value="@hasta" required />
     </div>
-    <div class="col-md-6">
+    <div class="col-md-6 cpc-acciones">
         <button type="submit" class="btn btn-primary">Generar</button>
         @if (Model.Reporte != null)
         {
-            <a class="btn btn-outline-success" asp-action="Excel" asp-route-tipo="defensas" asp-route-desde="@desde" asp-route-hasta="@hasta">Descargar Excel</a>
+            <a class="btn btn-outline-secondary" asp-action="Excel" asp-route-tipo="defensas" asp-route-desde="@desde" asp-route-hasta="@hasta">Descargar Excel</a>
         }
     </div>
 </form>
 
 @if (ViewData["Error"] != null)
 {
-    <div class="alert alert-danger">@ViewData["Error"]</div>
+    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
 }
 
 @if (Model.Reporte is { } reporte)
@@ -41,59 +41,71 @@
         .ThenBy(t => t.Tribunal)
         .ToList();
 
-    <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-            <div class="card cpc-dato h-100">
-                <div class="card-body">
-                    <h2 class="card-subtitle mb-1">Defensas</h2>
-                    <p class="card-text">@reporte.Totales.GetValueOrDefault("Defensas")</p>
-                </div>
-            </div>
+    <div class="cpc-datos">
+        <div class="cpc-dato">
+            <h2 class="cpc-dato-etiqueta">Defensas</h2>
+            <p class="cpc-dato-valor">@reporte.Totales.GetValueOrDefault("Defensas")</p>
         </div>
-        <div class="col-6 col-md-3">
-            <div class="card cpc-dato h-100">
-                <div class="card-body">
-                    <h2 class="card-subtitle mb-1">Tribunales distintos</h2>
-                    <p class="card-text">@reporte.Totales.GetValueOrDefault("Tribunales distintos")</p>
-                </div>
-            </div>
+        <div class="cpc-dato">
+            <h2 class="cpc-dato-etiqueta">Tribunales distintos</h2>
+            <p class="cpc-dato-valor">@reporte.Totales.GetValueOrDefault("Tribunales distintos")</p>
+        </div>
+        <div class="cpc-dato">
+            <h2 class="cpc-dato-etiqueta">Por pagar</h2>
+            <p class="cpc-dato-valor">@porTribunal.Sum(t => t.PorPagar)</p>
         </div>
     </div>
 
     @if (reporte.Filas.Count == 0)
     {
-        <p class="text-muted">No hay defensas entre esas fechas.</p>
+        <div class="cpc-vacio"><strong>Sin resultados</strong><span>No hay defensas entre esas fechas.</span></div>
     }
     else
     {
-        <div class="row">
-            <div class="col-md-5">
-                <h2 class="h6">Defensas por tribunal</h2>
-                <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle">
-                        <thead><tr><th>Tribunal</th><th>Defensas</th><th>Por pagar</th></tr></thead>
-                        <tbody>
-                            @foreach (var t in porTribunal)
-                            {
-                                <tr><td>@t.Tribunal</td><td>@t.Defensas</td><td>@t.PorPagar</td></tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <section class="cpc-panel">
+                    <h2 class="h6">Defensas por tribunal</h2>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead><tr><th>Tribunal</th><th class="cpc-num">Defensas</th><th class="cpc-num">Por pagar</th></tr></thead>
+                            <tbody>
+                                @foreach (var t in porTribunal)
+                                {
+                                    <tr><td>@t.Tribunal</td><td class="cpc-num">@t.Defensas</td><td class="cpc-num">@t.PorPagar</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
-            <div class="col-md-7">
-                <h2 class="h6">Detalle</h2>
-                <div class="table-responsive">
-                    <table class="table table-sm table-striped align-middle">
-                        <thead><tr>@foreach (var c in reporte.Columnas) { <th>@c</th> }</tr></thead>
-                        <tbody>
-                            @foreach (var f in reporte.Filas)
-                            {
-                                <tr>@foreach (var celda in f) { <td>@(celda == "PorPagar" ? "Por pagar" : celda)</td> }</tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+            <div class="col-lg-7">
+                <section class="cpc-panel">
+                    <h2 class="h6">Detalle</h2>
+                    <div class="table-responsive cpc-desliza">
+                        <table class="table table-sm align-middle">
+                            <thead><tr>@foreach (var c in reporte.Columnas) { <th>@c</th> }</tr></thead>
+                            <tbody>
+                                @foreach (var f in reporte.Filas)
+                                {
+                                    <tr>
+                                        @foreach (var celda in f)
+                                        {
+                                            if (celda == "PorPagar" || celda == "Pagada")
+                                            {
+                                                <td><span class="badge @(celda == "Pagada" ? "text-bg-success" : "text-bg-warning")">@(celda == "PorPagar" ? "Por pagar" : celda)</span></td>
+                                            }
+                                            else
+                                            {
+                                                <td>@celda</td>
+                                            }
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
             </div>
         </div>
     }

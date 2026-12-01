@@ -5,7 +5,7 @@
 }
 
 <ul class="nav nav-pills mb-3">
-    <li class="nav-item"><a class="nav-link active" asp-action="Index">Registrar defensa</a></li>
+    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-action="Index">Registrar defensa</a></li>
     <li class="nav-item"><a class="nav-link" asp-action="Pago">Pagar defensa</a></li>
 </ul>
 
@@ -13,75 +13,77 @@
 
 @if (ViewData["Error"] != null)
 {
-    <div class="alert alert-danger">@ViewData["Error"]</div>
+    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
 }
 
 @if (TempData["Advertencia"] != null)
 {
-    <div class="alert alert-warning">@TempData["Advertencia"]</div>
+    <div class="alert alert-warning" role="status">@TempData["Advertencia"]</div>
 }
 
-<div class="mb-4">
+<section class="cpc-panel">
     @if (Model.Defensas.Count == 0)
     {
-        <p class="text-muted">Todavía no hay defensas registradas.</p>
+        <div class="cpc-vacio"><strong>Sin defensas</strong><span>Todavía no hay defensas registradas.</span></div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-sm table-striped seleccionable align-middle">
+        <div class="table-responsive cpc-desliza">
+            <table class="table table-sm seleccionable align-middle">
                 <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Tribunal</th><th>Estado</th></tr></thead>
                 <tbody>
                     @foreach (var d in Model.Defensas)
                     {
                         <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-universidad="@d.Universidad" data-carta="@d.Carta"
                             data-fecha="@d.Fecha.ToString("yyyy-MM-dd")" data-tribunal="@d.RegistroTribunal">
-                            <td>@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td>
+                            <td class="text-nowrap">@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td>
                             <td><span class="badge @(d.Estado == "Pagada" ? "text-bg-success" : "text-bg-warning")">@(d.Estado == "PorPagar" ? "Por pagar" : d.Estado)</span></td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
-        <p class="text-muted small">Elija una defensa para corregirla. Si ya está pagada, no se puede cambiar el tribunal.</p>
+        <p class="cpc-ayuda">Elija una defensa para corregirla. Si ya está pagada, no se puede cambiar el tribunal.</p>
     }
-</div>
+</section>
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-    <h2 class="h5 mb-0">Datos de la defensa</h2>
-    <button type="button" class="btn btn-success" data-limpiar>Nueva defensa</button>
-</div>
+<section class="cpc-panel">
+    <div class="cpc-panel-cabecera">
+        <h2 class="h5">Datos de la defensa</h2>
+        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nueva defensa</button>
+    </div>
 
-<form asp-action="Guardar" method="post" class="row g-3">
-    <input type="hidden" id="f-id" name="id" />
-    <div class="col-md-3">
-        <label class="form-label" for="f-oficio">Número de oficio</label>
-        <input class="form-control" id="f-oficio" name="numeroOficio" maxlength="30" required />
-    </div>
-    <div class="col-md-5">
-        <label class="form-label" for="f-universidad">Universidad</label>
-        <input class="form-control" id="f-universidad" name="universidad" maxlength="80" required />
-    </div>
-    <div class="col-md-4">
-        <label class="form-label" for="f-carta">Carta</label>
-        <input class="form-control" id="f-carta" name="carta" maxlength="40" />
-    </div>
-    <div class="col-md-3">
-        <label class="form-label" for="f-fecha">Fecha</label>
-        <input type="date" class="form-control" id="f-fecha" name="fecha" value="@hoy" required />
-    </div>
-    <div class="col-md-6">
-        <label class="form-label" for="f-tribunal">Tribunal</label>
-        <select class="form-select" id="f-tribunal" name="registroTribunal" required>
-            <option value="">Elija un tribunal habilitado</option>
-            @foreach (var t in Model.Tribunales)
-            {
-                <option value="@t.Registro">@t.Registro - @t.Nombre@(t.Estado == "Inactivo" ? $" (inactivo, debe {Formato.Bs(t.Deuda)})" : "")</option>
-            }
-        </select>
-        <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo, se registra igual con un aviso.</div>
-    </div>
-    <div class="col-12">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-    </div>
-</form>
+    <form asp-action="Guardar" method="post" class="row g-3">
+        <input type="hidden" id="f-id" name="id" />
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-oficio">Número de oficio</label>
+            <input class="form-control" id="f-oficio" name="numeroOficio" maxlength="30" required />
+        </div>
+        <div class="col-sm-6 col-lg-5">
+            <label class="form-label" for="f-universidad">Universidad</label>
+            <input class="form-control" id="f-universidad" name="universidad" maxlength="80" required />
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="f-carta">Carta</label>
+            <input class="form-control" id="f-carta" name="carta" maxlength="40" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-fecha">Fecha</label>
+            <input type="date" class="form-control" id="f-fecha" name="fecha" value="@hoy" required />
+        </div>
+        <div class="col-lg-6">
+            <label class="form-label" for="f-tribunal">Tribunal</label>
+            <select class="form-select" id="f-tribunal" name="registroTribunal" required>
+                <option value="">Elija un tribunal habilitado</option>
+                @foreach (var t in Model.Tribunales)
+                {
+                    <option value="@t.Registro">@t.Registro - @t.Nombre@(t.Estado == "Inactivo" ? $" (inactivo, debe {Formato.Bs(t.Deuda)})" : "")</option>
+                }
+            </select>
+            <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo, se registra igual con un aviso.</div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+    </form>
+</section>

@@ -2,29 +2,30 @@
     ViewData["Title"] = "Iniciar sesión";
 }
 
-<div class="card cpc-tarjeta-login mx-auto">
-    <div class="card-body p-4">
-        <div class="text-center mb-3">
-            <img src="~/img/logo-cpc.png" alt="Logo del Colegio de Profesionales en Comunicación" class="img-fluid" />
-        </div>
-        <h1 class="visually-hidden">Colegio de Profesionales en Comunicación</h1>
-        <p class="text-center text-muted mb-4">Ingrese con su número de registro</p>
+<div>
+    <div class="cpc-login">
+        <img src="~/img/logo-cpc.png" alt="Logo del Colegio de Profesionales en Comunicación" class="cpc-login-logo" />
+        <h1>Colegio de Profesionales en Comunicación</h1>
+        <p class="cpc-login-sub">Santa Cruz · Ingrese con su número de registro</p>
 
         @if ((ViewData["Error"] ?? TempData["Error"]) is { } error)
         {
-            <div class="alert alert-danger">@error</div>
+            <div class="alert alert-danger" role="alert">@error</div>
         }
 
         <form asp-action="Login" method="post">
             <div class="mb-3">
                 <label class="form-label" for="registro">Número de registro</label>
-                <input type="text" id="registro" name="registro" class="form-control" value="@ViewData["Registro"]" required />
+                <input type="text" id="registro" name="registro" class="form-control" value="@ViewData["Registro"]" autocomplete="username" required autofocus />
             </div>
-            <div class="mb-3">
+            <div class="mb-4">
                 <label class="form-label" for="contrasena">Contraseña</label>
-                <input type="password" id="contrasena" name="contrasena" class="form-control" required />
+                <input type="password" id="contrasena" name="contrasena" class="form-control" autocomplete="current-password" required />
             </div>
             <button type="submit" class="btn btn-primary w-100">Ingresar</button>
         </form>
+
+        <p class="cpc-login-pie">Sistema de gestión de afiliados, aportes y defensas</p>
     </div>
+    <p class="cpc-acceso-pie">Colegio de Profesionales en Comunicación de Santa Cruz</p>
 </div>

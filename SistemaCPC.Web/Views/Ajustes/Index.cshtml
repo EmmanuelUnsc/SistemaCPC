@@ -4,72 +4,84 @@
     ViewData["Title"] = superadministrador ? "Registrar ajuste" : "Bitácora";
 }
 
-<h1>@ViewData["Title"]</h1>
-
 @if (!superadministrador)
 {
-    <p class="text-muted">Ajustes y cambios que modifican la deuda, con quién los hizo y los valores antes y después. Solo el superadministrador puede registrar ajustes.</p>
+    <div class="cpc-encabezado">
+        <div>
+            <h1>@ViewData["Title"]</h1>
+            <p>Ajustes y cambios que modifican la deuda, con quién los hizo y los valores antes y después. Solo el superadministrador puede registrar ajustes.</p>
+        </div>
+    </div>
 }
 else
 {
-<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-md-4">
-        <label class="form-label" for="registro">Número de registro</label>
-        <input class="form-control" id="registro" name="registro" value="@Model.Registro" required />
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-    </div>
-</form>
-}
-
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger">@ViewData["Error"]</div>
-}
-
-@if (superadministrador && Model.Afiliado is { } afiliado)
-{
-    <p>Afiliado: <strong>@afiliado.Nombre</strong> (@afiliado.Registro) &nbsp;|&nbsp; Deuda: <strong>@Formato.Bs(afiliado.Deuda)</strong></p>
-
-    <form asp-action="Registrar" method="post" class="row g-3 mb-4">
-        <input type="hidden" name="registro" value="@afiliado.Registro" />
-        <div class="col-md-4">
-            <label class="form-label" for="tipo">Tipo de ajuste</label>
-            <select class="form-select" id="tipo" name="tipo"><option>Recibo faltante</option><option>Saldo inicial sin recibo</option></select>
+    <h1>@ViewData["Title"]</h1>
+    <form asp-action="Index" method="get" class="cpc-panel row g-2 mx-0 align-items-end">
+        <div class="col-sm-8 col-md-5 col-lg-4">
+            <label class="form-label" for="registro">Número de registro</label>
+            <input class="form-control" id="registro" name="registro" value="@Model.Registro" required />
         </div>
-        <div class="col-md-3">
-            <label class="form-label" for="monto">Monto (Bs)</label>
-            <input class="form-control" id="monto" name="monto" inputmode="decimal" required />
-            <div class="form-text">Positivo descuenta de la deuda; negativo la aumenta.</div>
-        </div>
-        <div class="col-md-7">
-            <label class="form-label" for="motivo">Motivo (obligatorio)</label>
-            <textarea class="form-control" id="motivo" name="motivo" rows="3" required></textarea>
-        </div>
-        <p class="text-muted mb-0">El ajuste queda en la bitácora con usuario, fecha y valores.</p>
-        <div class="col-12">
-            <button type="submit" class="btn btn-success">Guardar ajuste</button>
+        <div class="col-sm-4 col-md-3 col-lg-2">
+            <button type="submit" class="btn btn-primary w-100">Buscar</button>
         </div>
     </form>
 }
 
-<h2 class="h6">Bitácora</h2>
-@if (Model.Bitacora.Count == 0)
+@if (ViewData["Error"] != null)
 {
-    <p class="text-muted">Todavía no hay registros.</p>
+    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
 }
-else
+
+@if (superadministrador && Model.Afiliado is { } afiliado)
 {
-    <div class="table-responsive">
-        <table class="table table-sm table-striped align-middle">
-            <thead><tr><th>Fecha</th><th>Usuario</th><th>Motivo</th><th>Valor anterior</th><th>Valor nuevo</th></tr></thead>
-            <tbody>
-                @foreach (var b in Model.Bitacora)
-                {
-                    <tr><td>@Formato.Fecha(b.Fecha)</td><td>@b.Usuario</td><td>@b.Motivo</td><td>@Formato.Bs(b.ValorAnterior)</td><td>@Formato.Bs(b.ValorNuevo)</td></tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <dl class="cpc-ficha">
+        <div><dt>Afiliado</dt><dd>@afiliado.Nombre (@afiliado.Registro)</dd></div>
+        <div><dt>Deuda</dt><dd>@Formato.Bs(afiliado.Deuda)</dd></div>
+    </dl>
+
+    <section class="cpc-panel">
+        <h2 class="h6">Nuevo ajuste</h2>
+        <form asp-action="Registrar" method="post" class="row g-3">
+            <input type="hidden" name="registro" value="@afiliado.Registro" />
+            <div class="col-sm-6 col-lg-4">
+                <label class="form-label" for="tipo">Tipo de ajuste</label>
+                <select class="form-select" id="tipo" name="tipo"><option>Recibo faltante</option><option>Saldo inicial sin recibo</option></select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="monto">Monto (Bs)</label>
+                <input class="form-control" id="monto" name="monto" inputmode="decimal" required />
+                <div class="form-text">Positivo descuenta de la deuda; negativo la aumenta.</div>
+            </div>
+            <div class="col-lg-7">
+                <label class="form-label" for="motivo">Motivo (obligatorio)</label>
+                <textarea class="form-control" id="motivo" name="motivo" rows="3" required></textarea>
+            </div>
+            <div class="col-12">
+                <p class="cpc-ayuda mt-0 mb-3">El ajuste queda en la bitácora con usuario, fecha y valores.</p>
+                <button type="submit" class="btn btn-primary">Guardar ajuste</button>
+            </div>
+        </form>
+    </section>
 }
+
+<section class="cpc-panel">
+    <h2 class="h6">Bitácora</h2>
+    @if (Model.Bitacora.Count == 0)
+    {
+        <div class="cpc-vacio"><strong>Sin registros</strong><span>Todavía no hay registros.</span></div>
+    }
+    else
+    {
+        <div class="table-responsive cpc-desliza">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Fecha</th><th>Usuario</th><th>Motivo</th><th class="cpc-num">Valor anterior</th><th class="cpc-num">Valor nuevo</th></tr></thead>
+                <tbody>
+                    @foreach (var b in Model.Bitacora)
+                    {
+                        <tr><td class="text-nowrap">@Formato.Fecha(b.Fecha)</td><td>@b.Usuario</td><td>@b.Motivo</td><td class="cpc-num">@Formato.Bs(b.ValorAnterior)</td><td class="cpc-num">@Formato.Bs(b.ValorNuevo)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
