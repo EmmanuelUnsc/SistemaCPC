@@ -23,4 +23,6 @@ public class Defensa
 
     public int AfiliadoId { get; set; }
     public Afiliado? Afiliado { get; set; }
+
+    public ReciboDefensa? Recibo { get; set; }
 }

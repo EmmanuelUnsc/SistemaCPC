@@ -16,6 +16,8 @@ public class CpcContext : DbContext
     public DbSet<Ajuste> Ajustes => Set<Ajuste>();
     public DbSet<RegistroBitacora> Bitacora => Set<RegistroBitacora>();
     public DbSet<FotoAfiliado> FotosAfiliados => Set<FotoAfiliado>();
+    public DbSet<ReciboDefensa> RecibosDefensas => Set<ReciboDefensa>();
+    public DbSet<Aviso> Avisos => Set<Aviso>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
     {
@@ -54,5 +56,18 @@ public class CpcContext : DbContext
             .HasOne(f => f.Afiliado)
             .WithOne()
             .HasForeignKey<FotoAfiliado>(f => f.AfiliadoId);
+
+        modelBuilder.Entity<ReciboDefensa>().HasIndex(r => r.DefensaId).IsUnique();
+        modelBuilder.Entity<ReciboDefensa>()
+            .HasOne(r => r.Defensa)
+            .WithOne(d => d.Recibo)
+            .HasForeignKey<ReciboDefensa>(r => r.DefensaId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Aviso>()
+            .HasOne(a => a.MiembroDirectorio)
+            .WithMany()
+            .HasForeignKey(a => a.MiembroDirectorioId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

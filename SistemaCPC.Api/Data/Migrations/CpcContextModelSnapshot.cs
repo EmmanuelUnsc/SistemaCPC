@@ -62,6 +62,40 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.ToTable("Ajustes");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Aviso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("FechaPublicacion")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("FechaVencimiento")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Mensaje")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int>("MiembroDirectorioId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MiembroDirectorioId");
+
+                    b.ToTable("Avisos");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Defensa", b =>
                 {
                     b.Property<int>("Id")
@@ -188,6 +222,37 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Parametros");
+                });
+
+            modelBuilder.Entity("SistemaCPC.Api.Models.ReciboDefensa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DefensaId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("NumeroRecibo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefensaId")
+                        .IsUnique();
+
+                    b.ToTable("RecibosDefensas");
                 });
 
             modelBuilder.Entity("SistemaCPC.Api.Models.RegistroBitacora", b =>
@@ -344,6 +409,17 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.Navigation("Superadministrador");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Aviso", b =>
+                {
+                    b.HasOne("SistemaCPC.Api.Models.MiembroDirectorio", "MiembroDirectorio")
+                        .WithMany()
+                        .HasForeignKey("MiembroDirectorioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("MiembroDirectorio");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Defensa", b =>
                 {
                     b.HasOne("SistemaCPC.Api.Models.Afiliado", "Afiliado")
@@ -375,6 +451,22 @@ namespace SistemaCPC.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Afiliado");
+                });
+
+            modelBuilder.Entity("SistemaCPC.Api.Models.ReciboDefensa", b =>
+                {
+                    b.HasOne("SistemaCPC.Api.Models.Defensa", "Defensa")
+                        .WithOne("Recibo")
+                        .HasForeignKey("SistemaCPC.Api.Models.ReciboDefensa", "DefensaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Defensa");
+                });
+
+            modelBuilder.Entity("SistemaCPC.Api.Models.Defensa", b =>
+                {
+                    b.Navigation("Recibo");
                 });
 
             modelBuilder.Entity("SistemaCPC.Api.Models.Afiliado", b =>

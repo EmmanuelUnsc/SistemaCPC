@@ -44,15 +44,17 @@ public class ValidadorDatosCompletos : ValidadorDefensa
 public class ValidadorOficioUnico : ValidadorDefensa
 {
     private readonly CpcContext _context;
+    private readonly int? _defensaQueSeCorrige;
 
-    public ValidadorOficioUnico(CpcContext context)
+    public ValidadorOficioUnico(CpcContext context, int? defensaQueSeCorrige = null)
     {
         _context = context;
+        _defensaQueSeCorrige = defensaQueSeCorrige;
     }
 
     protected override async Task<string?> Revisar(SolicitudDefensa s)
     {
-        var existe = await _context.Defensas.AnyAsync(d => d.NumeroOficio == s.NumeroOficio);
+        var existe = await _context.Defensas.AnyAsync(d => d.NumeroOficio == s.NumeroOficio && d.Id != _defensaQueSeCorrige);
         return existe ? "Ese número de oficio ya fue registrado." : null;
     }
 }
@@ -78,11 +80,13 @@ public class ValidadorTopeMensual : ValidadorDefensa
 {
     private readonly CpcContext _context;
     private readonly ParametrosSistema _parametros;
+    private readonly int? _defensaQueSeCorrige;
 
-    public ValidadorTopeMensual(CpcContext context, ParametrosSistema parametros)
+    public ValidadorTopeMensual(CpcContext context, ParametrosSistema parametros, int? defensaQueSeCorrige = null)
     {
         _context = context;
         _parametros = parametros;
+        _defensaQueSeCorrige = defensaQueSeCorrige;
     }
 
     protected override async Task<string?> Revisar(SolicitudDefensa s)
@@ -93,7 +97,7 @@ public class ValidadorTopeMensual : ValidadorDefensa
         }
 
         var delMes = await _context.Defensas.CountAsync(d =>
-            d.Afiliado!.Registro == s.RegistroTribunal &&
+            d.Afiliado!.Registro == s.RegistroTribunal && d.Id != _defensaQueSeCorrige &&
             d.Fecha.Year == s.Fecha.Year && d.Fecha.Month == s.Fecha.Month);
 
         return delMes >= _parametros.TopeDefensasMes ? "El tribunal ya llegó al tope de defensas del mes." : null;

@@ -26,7 +26,12 @@ public class SolicitudDefensa
     public string RegistroTribunal { get; set; } = string.Empty;
 }
 
-public record DefensaRespuesta(string NumeroOficio, string Universidad, DateOnly Fecha, string Tribunal, string Estado);
+public record DefensaRespuesta(int Id, string NumeroOficio, string Universidad, string Carta, DateOnly Fecha,
+    string RegistroTribunal, string Tribunal, string Estado, string? NumeroRecibo);
+
+public record DefensaGuardadaRespuesta(int Id, string NumeroOficio, string Universidad, string Carta, DateOnly Fecha,
+    string RegistroTribunal, string Tribunal, string Estado, string? NumeroRecibo, List<string> Advertencias)
+    : DefensaRespuesta(Id, NumeroOficio, Universidad, Carta, Fecha, RegistroTribunal, Tribunal, Estado, NumeroRecibo);
 
 public record PagoDelHistorial(string NumeroRecibo, DateOnly Fecha, decimal Monto, int MesesCubiertos);
 
