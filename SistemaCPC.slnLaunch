@@ -28,5 +28,20 @@
         "DebugTarget": "http"
       }
     ]
+  },
+  {
+    "Name": "API + Web (demostración)",
+    "Projects": [
+      {
+        "Path": "SistemaCPC.Api\\SistemaCPC.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http-demo"
+      },
+      {
+        "Path": "SistemaCPC.Web\\SistemaCPC.Web.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
   }
 ]

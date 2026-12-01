@@ -20,6 +20,17 @@
         "ConnectionStrings__CpcConexion": "Server=(localdb)\\MSSQLLocalDB;Database=SistemaCPC_Real;Trusted_Connection=True;TrustServerCertificate=True"
       }
     },
+    "http-demo": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5100",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__CpcConexion": "Server=(localdb)\\MSSQLLocalDB;Database=SistemaCPC_Demo;Trusted_Connection=True;TrustServerCertificate=True",
+        "DatosDemo": "true"
+      }
+    },
     "https": {
       "commandName": "Project",
       "dotnetRunMessages": true,

@@ -125,6 +125,32 @@ dotnet run --project SistemaCPC.Api --launch-profile http-real
 dotnet run --project SistemaCPC.Web --launch-profile http
 ```
 
+### 7. Demostración con datos ficticios
+
+Para mostrar el sistema sin datos reales del Colegio: en Visual Studio, elegir el perfil
+**API + Web (demostración)** y presionar Iniciar; o desde la terminal, en dos ventanas:
+
+```
+dotnet run --project SistemaCPC.Api --launch-profile http-demo
+dotnet run --project SistemaCPC.Web --launch-profile http
+```
+
+- Usa la base `SistemaCPC_Demo` en LocalDB y la variable `DatosDemo=true`. La primera vez la API carga
+  `SistemaCPC.Api/Data/DatosDemo.cs`: 40 afiliados inventados con sus pagos, ajustes, 8 tribunales, 15 defensas,
+  avisos y bitácora; si la base ya tiene afiliados, no carga nada. Las fechas son relativas al día en que se carga.
+- Sin `DatosDemo=true` la API arranca como siempre, con los datos de prueba.
+- Los afiliados entran con su número de registro como contraseña.
+
+| Registro | Contraseña | Caso |
+|---|---|---|
+| dir01 | dir123 | Directorio |
+| admin | admin123 | Superadministrador |
+| 7 | 7 | Afiliado activo, al día |
+| 14 | 14 | Afiliado inactivo |
+| 10 | 10 | Afiliado con saldo a favor |
+| 3 | 3 | Tribunal habilitado |
+| 36 | 36 | Tribunal inactivo (advertencia RF-26 al registrarle una defensa) |
+
 ## Usuarios de prueba
 
 Son inventados. No cargar datos reales del Excel del Colegio.

@@ -80,7 +80,14 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<CpcContext>();
-    DatosIniciales.Cargar(context);
+    if (builder.Configuration.GetValue<bool>("DatosDemo"))
+    {
+        DatosDemo.Cargar(context);
+    }
+    else
+    {
+        DatosIniciales.Cargar(context);
+    }
     app.Services.GetRequiredService<ParametrosSistema>().Cargar(context.Parametros.First());
 }
 
