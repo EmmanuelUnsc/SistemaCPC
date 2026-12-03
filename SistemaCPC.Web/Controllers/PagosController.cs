@@ -47,12 +47,14 @@ public class PagosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Corregir(string registro, string numeroRecibo, int mesesCubiertos, decimal monto, string? motivo)
+    public async Task<IActionResult> Corregir(string registro, string numeroRecibo, int mesesCubiertos, string? motivo)
     {
-        var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Put, $"api/pagos/{numeroRecibo}",
-            new { mesesCubiertos, monto, motivo = motivo ?? string.Empty });
+        var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Put, $"api/pagos/{Uri.EscapeDataString(numeroRecibo)}",
+            new { mesesCubiertos, motivo = motivo ?? string.Empty });
 
-        Avisar(pago.Error, pago.Correcta ? $"Pago {numeroRecibo} corregido; la corrección quedó en la bitácora." : null);
+        Avisar(pago.Error, pago.Correcta
+            ? $"Pago {numeroRecibo} corregido: {pago.Datos!.MesesCubiertos} meses por {Formato.Bs(pago.Datos.Monto)}; la corrección quedó en la bitácora."
+            : null);
         return RedirectToAction(nameof(Index), new { registro });
     }
 

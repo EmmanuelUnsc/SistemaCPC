@@ -1,3 +1,4 @@
+using System.Globalization;
 using SistemaCPC.Api.Data;
 using SistemaCPC.Api.Models;
 
@@ -10,7 +11,7 @@ public interface IServicioAjustes
 
 public interface IServicioPagos
 {
-    Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, decimal monto, string motivo, string usuario);
+    Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, string motivo, string usuario);
 }
 
 public class ServicioAjustes : IServicioAjustes
@@ -41,10 +42,15 @@ public class ServicioPagos : IServicioPagos
         _context = context;
     }
 
-    public async Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, decimal monto, string motivo, string usuario)
+    public async Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, string motivo, string usuario)
     {
+        if (mesesCubiertos < 1 || pago.MesesCubiertos < 1)
+        {
+            throw new ArgumentException("Los meses cubiertos deben ser al menos 1.");
+        }
+
+        pago.Monto = Math.Round(pago.Monto * mesesCubiertos / pago.MesesCubiertos, 2);
         pago.MesesCubiertos = mesesCubiertos;
-        pago.Monto = monto;
         await _context.SaveChangesAsync();
         return pago;
     }
@@ -75,14 +81,19 @@ public class ServicioConBitacora : IServicioAjustes, IServicioPagos
         return resultado;
     }
 
-    public async Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, decimal monto, string motivo, string usuario)
+    public async Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, string motivo, string usuario)
     {
         var deudaAnterior = _estadoDeCuenta.Resumir(afiliado).Deuda;
-        var resultado = await _pagos.Corregir(pago, afiliado, mesesCubiertos, monto, motivo, usuario);
-        await RegistrarEnBitacora(usuario, $"Corrección del pago {pago.NumeroRecibo} ({afiliado.Registro}): {motivo}",
+        var antes = Recibo(pago.Monto, pago.MesesCubiertos);
+        var resultado = await _pagos.Corregir(pago, afiliado, mesesCubiertos, motivo, usuario);
+        await RegistrarEnBitacora(usuario,
+            $"Corrección del pago {pago.NumeroRecibo} ({afiliado.Registro}): {antes} → {Recibo(pago.Monto, pago.MesesCubiertos)}. Motivo: {motivo}",
             deudaAnterior, _estadoDeCuenta.Resumir(afiliado).Deuda);
         return resultado;
     }
+
+    private static string Recibo(decimal monto, int meses) =>
+        string.Create(CultureInfo.InvariantCulture, $"Bs {monto:0.##} / {meses} {(meses == 1 ? "mes" : "meses")}");
 
     private async Task RegistrarEnBitacora(string usuario, string motivo, decimal valorAnterior, decimal valorNuevo)
     {

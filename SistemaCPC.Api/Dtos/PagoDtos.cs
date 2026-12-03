@@ -28,11 +28,8 @@ public class CorreccionPagoSolicitud
     [Range(1, 120, ErrorMessage = "Los meses cubiertos van de 1 a 120.")]
     public int MesesCubiertos { get; set; }
 
-    [Range(0.01, 100000, ErrorMessage = "El monto debe ser mayor a 0.")]
-    public decimal Monto { get; set; }
-
     [Required(ErrorMessage = "El motivo de la corrección es obligatorio.")]
-    [StringLength(300, ErrorMessage = "El motivo tiene como máximo 300 caracteres.")]
+    [StringLength(150, ErrorMessage = "El motivo tiene como máximo 150 caracteres.")]
     public string Motivo { get; set; } = string.Empty;
 }
 
