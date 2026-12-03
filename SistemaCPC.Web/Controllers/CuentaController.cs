@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaCPC.Web.Servicios;
 
@@ -10,9 +11,12 @@ public class CuentaController : Controller
 {
     private readonly IServicioAutenticacion _autenticacion;
 
-    public CuentaController(IServicioAutenticacion autenticacion)
+    private readonly ProxyApi _api;
+
+    public CuentaController(IServicioAutenticacion autenticacion, ProxyApi api)
     {
         _autenticacion = autenticacion;
+        _api = api;
     }
 
     public IActionResult Login()
@@ -61,6 +65,30 @@ public class CuentaController : Controller
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identidad));
 
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    public IActionResult Contrasena()
+    {
+        return View();
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Contrasena(string contrasenaActual, string contrasenaNueva, string confirmacion)
+    {
+        var cambio = await _api.Enviar<object>(HttpMethod.Put, "api/auth/contrasena",
+            new { contrasenaActual, contrasenaNueva, confirmacion });
+
+        if (!cambio.Correcta)
+        {
+            ViewData["Error"] = cambio.Error;
+            return View();
+        }
+
+        TempData["Mensaje"] = "Su contraseña se cambió. La próxima vez ingrese con la contraseña nueva.";
+        return RedirectToAction(nameof(Contrasena));
     }
 
     [HttpPost]

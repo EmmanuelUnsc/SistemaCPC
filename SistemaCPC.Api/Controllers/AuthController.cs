@@ -69,6 +69,40 @@ public class AuthController : ControllerBase
         return Ok(Respuesta(usuario));
     }
 
+    [Authorize]
+    [HttpPut("contrasena")]
+    [EndpointSummary("CU-01: cambiar la contraseña del usuario que inició sesión")]
+    [ProducesResponseType<MensajeRespuesta>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<MensajeRespuesta>> CambiarContrasena(CambioContrasenaSolicitud solicitud)
+    {
+        var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Registro == User.Identity!.Name);
+
+        if (usuario == null)
+        {
+            return Unauthorized(new ErrorRespuesta("El usuario ya no existe."));
+        }
+
+        var hasher = new PasswordHasher<Usuario>();
+
+        if (hasher.VerifyHashedPassword(usuario, usuario.ContrasenaCifrada, solicitud.ContrasenaActual)
+            == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(new ErrorRespuesta("La contraseña actual no es correcta."));
+        }
+
+        if (solicitud.ContrasenaNueva == solicitud.ContrasenaActual)
+        {
+            return BadRequest(new ErrorRespuesta("La contraseña nueva debe ser distinta de la actual."));
+        }
+
+        usuario.ContrasenaCifrada = hasher.HashPassword(usuario, solicitud.ContrasenaNueva);
+        await _context.SaveChangesAsync();
+
+        return Ok(new MensajeRespuesta("La contraseña se cambió correctamente."));
+    }
+
     private LoginRespuesta Respuesta(Usuario usuario)
     {
         var token = _emisor.Emitir(usuario);

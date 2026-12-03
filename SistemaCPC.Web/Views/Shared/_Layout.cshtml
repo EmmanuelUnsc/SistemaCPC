@@ -38,6 +38,7 @@
                         <div class="cpc-usuario d-none d-lg-flex">
                             <span class="cpc-usuario-nombre">@nombreUsuario</span>
                             <span class="cpc-usuario-registro">Registro @User.Identity!.Name</span>
+                            <a class="cpc-usuario-enlace" asp-controller="Cuenta" asp-action="Contrasena">Cambiar contraseña</a>
                         </div>
                         <button class="navbar-toggler cpc-menu-boton" type="button" data-bs-toggle="collapse" data-bs-target="#cpc-menu"
                                 aria-controls="cpc-menu" aria-expanded="false" aria-label="Abrir el menú">
@@ -51,6 +52,7 @@
                         <div class="cpc-usuario-movil d-lg-none">
                             <span class="cpc-usuario-nombre">@nombreUsuario</span>
                             <span class="cpc-usuario-registro">Registro @User.Identity!.Name</span>
+                            <a class="cpc-usuario-enlace" asp-controller="Cuenta" asp-action="Contrasena">Cambiar contraseña</a>
                         </div>
                         <ul class="navbar-nav">
                             @if (User.IsInRole("Directorio"))

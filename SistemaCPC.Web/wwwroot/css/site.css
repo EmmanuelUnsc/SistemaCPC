@@ -209,6 +209,25 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
+.cpc-usuario-enlace {
+  font-size: 0.8125rem;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+}
+
+.cpc-usuario-enlace:hover,
+.cpc-usuario-enlace:focus-visible {
+  color: #fff;
+  text-decoration-color: #fff;
+}
+
+.cpc-usuario-movil .cpc-usuario-enlace {
+  margin-top: var(--cpc-esp-1);
+  color: var(--cpc-azul);
+  text-decoration-color: var(--cpc-azul-200);
+}
+
 .cpc-menu-boton {
   display: inline-flex;
   align-items: center;
@@ -1326,4 +1345,8 @@ table.seleccionable tbody tr.seleccionada > :first-child {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+.cpc-formulario-corto {
+  max-width: 440px;
 }
