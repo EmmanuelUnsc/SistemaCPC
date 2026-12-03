@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#214291" />
+    <title>Sin conexión - CPC</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            box-sizing: border-box;
+            font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.55;
+            color: #2b3449;
+            background-color: #10234f;
+            background-image:
+                radial-gradient(60rem 40rem at 110% -10%, rgba(237, 28, 36, 0.22), transparent 60%),
+                radial-gradient(50rem 50rem at -10% 110%, rgba(64, 110, 210, 0.45), transparent 60%),
+                linear-gradient(160deg, #214291 0%, #10234f 100%);
+        }
+
+        .tarjeta {
+            width: 100%;
+            max-width: 440px;
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 8px rgba(16, 35, 79, 0.06), 0 24px 48px -12px rgba(16, 35, 79, 0.28);
+            padding: 2rem 1.5rem;
+            text-align: center;
+        }
+
+        img {
+            width: 140px;
+            max-width: 50%;
+            height: auto;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            color: #18203a;
+            margin: 1rem 0 0.25rem;
+        }
+
+        p {
+            margin: 0 0 1.5rem;
+            color: #5d6679;
+        }
+
+        button {
+            font: inherit;
+            font-weight: 600;
+            color: #fff;
+            background-color: #214291;
+            border: 0;
+            border-radius: 6px;
+            padding: 0.6rem 1.5rem;
+            min-height: 2.875rem;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1a3574;
+        }
+
+        button:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(33, 66, 145, 0.35);
+        }
+    </style>
+</head>
+<body>
+    <main class="tarjeta">
+        <img src="/img/logo-cpc.png" alt="Logo del Colegio de Profesionales en Comunicación" />
+        <h1>Sin conexión</h1>
+        <p>El Sistema CPC necesita internet. Revise su conexión e intente de nuevo.</p>
+        <button type="button" onclick="location.reload()">Reintentar</button>
+    </main>
+</body>
+</html>
