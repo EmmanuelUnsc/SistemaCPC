@@ -77,7 +77,7 @@ public class EstadoDeCuenta
         var afiliado = await _context.Afiliados
             .Include(a => a.Pagos)
             .Include(a => a.Ajustes)
-            .Include(a => a.Defensas)
+            .Include(a => a.Defensas).ThenInclude(d => d.Universidad)
             .FirstOrDefaultAsync(a => a.Registro == registro && a.EsTribunal);
 
         if (afiliado == null)
@@ -90,7 +90,7 @@ public class EstadoDeCuenta
         var deuda = Resumir(afiliado).Deuda;
         var defensas = afiliado.Defensas
             .OrderByDescending(d => d.Fecha)
-            .Select(d => new DefensaDelTribunal(d.NumeroOficio, d.Universidad, d.Fecha, d.Estado.ToString()))
+            .Select(d => new DefensaDelTribunal(d.NumeroOficio, d.Universidad!.Nombre, d.Fecha, d.Estado.ToString()))
             .ToList();
 
         return new SaldoTribunalRespuesta(afiliado.Registro, afiliado.Nombre, porPagar, porCobrar, deuda,

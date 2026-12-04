@@ -43,6 +43,9 @@ using (var context = new CpcContext(opciones))
 
     var migrador = new Migrador(datos, admin);
     migrador.Convertir();
+    context.Universidades.AddRange(migrador.Universidades.Values);
+    context.Carreras.AddRange(migrador.Carreras.Values);
+    context.Modalidades.AddRange(migrador.Modalidades.Values);
     context.Afiliados.AddRange(migrador.Afiliados.Values);
     context.SaveChanges();
 
@@ -50,6 +53,7 @@ using (var context = new CpcContext(opciones))
     File.WriteAllLines(Path.Combine(carpetaInformes, "Migracion - observaciones.txt"),
         new[] { "Registro\tObservación" }.Concat(migrador.Observaciones), new UTF8Encoding(true));
     Console.WriteLine($"Meses cubiertos: {migrador.MesesDesdeDetalle} desde el detalle, {migrador.MesesDesdeMonto} desde el monto ÷ 35.");
+    Console.WriteLine($"Catálogos: {migrador.Universidades.Count} universidades, {migrador.Carreras.Count} carreras y {migrador.Modalidades.Count} modalidades.");
     Console.WriteLine($"Observaciones: {migrador.Observaciones.Count}");
 }
 

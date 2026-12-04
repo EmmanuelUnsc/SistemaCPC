@@ -76,7 +76,8 @@ public class AfiliadosController : ControllerBase
 
         return afiliado.Pagos
             .OrderByDescending(p => p.Fecha)
-            .Select(p => new PagoRespuesta(p.NumeroRecibo, p.Fecha, p.Monto, p.MesesCubiertos, p.Origen.ToString()))
+            .Select(p => new PagoRespuesta(p.NumeroRecibo, p.Fecha, p.Monto, p.MesesCubiertos, p.Origen.ToString(),
+                p.Detalle, p.Universidad))
             .ToList();
     }
 
@@ -115,6 +116,7 @@ public class AfiliadosController : ControllerBase
             FechaAfiliacion = solicitud.FechaAfiliacion.Value, FechaInicioCobro = solicitud.FechaInicioCobro.Value,
             EsTribunal = solicitud.EsTribunal
         };
+        CopiarDatosAdicionales(afiliado, solicitud);
         afiliado.ContrasenaCifrada = new PasswordHasher<Usuario>().HashPassword(afiliado, solicitud.Contrasena);
 
         _context.Afiliados.Add(afiliado);
@@ -155,6 +157,7 @@ public class AfiliadosController : ControllerBase
         afiliado.FechaAfiliacion = solicitud.FechaAfiliacion!.Value;
         afiliado.FechaInicioCobro = solicitud.FechaInicioCobro!.Value;
         afiliado.EsTribunal = solicitud.EsTribunal;
+        CopiarDatosAdicionales(afiliado, solicitud);
 
         if (!string.IsNullOrEmpty(solicitud.Contrasena))
         {
@@ -303,6 +306,25 @@ public class AfiliadosController : ControllerBase
         return inicioCobro < mesDeAfiliacion ? "El inicio de cobro no puede ser anterior a la fecha de afiliación." : null;
     }
 
+    private static void CopiarDatosAdicionales(Afiliado afiliado, DatosAdicionalesAfiliado datos)
+    {
+        afiliado.Genero = Limpiar(datos.Genero);
+        afiliado.Telefono = Limpiar(datos.Telefono);
+        afiliado.FechaNacimiento = datos.FechaNacimiento;
+        afiliado.Correo = Limpiar(datos.Correo);
+        afiliado.Profesion = Limpiar(datos.Profesion);
+        afiliado.UniversidadEgreso = Limpiar(datos.UniversidadEgreso);
+        afiliado.Titulos = Limpiar(datos.Titulos);
+        afiliado.Grado = Limpiar(datos.Grado);
+        afiliado.Documentacion = Limpiar(datos.Documentacion);
+        afiliado.TribunalCarrera = Limpiar(datos.TribunalCarrera);
+        afiliado.TribunalUniversidad = Limpiar(datos.TribunalUniversidad);
+        afiliado.TallerAprobado = datos.TallerAprobado;
+        afiliado.ObservacionTribunal = Limpiar(datos.ObservacionTribunal);
+    }
+
+    private static string? Limpiar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+
     private IQueryable<Afiliado> ConDatosDeCuenta() =>
         _context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes);
 
@@ -314,6 +336,8 @@ public class AfiliadosController : ControllerBase
         var resumen = _estadoDeCuenta.Resumir(a);
         return new AfiliadoRespuesta(a.Registro, a.Nombre, a.Carnet, a.FechaAfiliacion, a.FechaInicioCobro,
             a.EsTribunal, tieneFoto, resumen.Estado.ToString(), resumen.MesesAdeudados, resumen.Deuda,
-            a.FechaBaja, a.MotivoBaja);
+            a.FechaBaja, a.MotivoBaja, a.Genero, a.Telefono, a.FechaNacimiento, a.Correo, a.Profesion,
+            a.UniversidadEgreso, a.Titulos, a.Grado, a.Documentacion, a.TribunalCarrera, a.TribunalUniversidad,
+            a.TallerAprobado, a.ObservacionTribunal);
     }
 }

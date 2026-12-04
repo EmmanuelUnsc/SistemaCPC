@@ -17,6 +17,37 @@ public static class DatosDemo
 
     private record DatosDefensa(int Tribunal, int DiasAtras, string Universidad, int? GrupoDeRecibo);
 
+    private record DatosUniversidad(string Nombre, string Direccion, string Autoridad, string Cargo);
+
+    private static readonly DatosUniversidad[] Universidades =
+    {
+        new("UAGRM", "Av. Busch, Ciudad Universitaria, 2.º anillo", "Lic. Ramiro Céspedes Arauz", "Director de la carrera de Ciencias de la Comunicación Social"),
+        new("UPSA", "Av. Paraguá, 4.º anillo", "MSc. Liliana Ortiz Saavedra", "Decana de la Facultad de Humanidades y Comunicación"),
+        new("Univalle", "Av. Banzer, 6.º anillo", "Lic. Gonzalo Peña Vaca", "Director académico de la sede Santa Cruz"),
+        new("UDABOL", "3.er anillo interno, esquina Radial 17", "MSc. Teresa Antelo Rivero", "Jefa de la carrera de Comunicación"),
+        new("UCB", "Av. Cristo Redentor, 6.º anillo", "Lic. Fabián Montaño Suárez", "Director del departamento de Comunicación"),
+        new("NUR", "Calle Padre Ceferino Mussani, 2.º anillo", "MSc. Elena Rocha Justiniano", "Decana de la Facultad de Ciencias Sociales")
+    };
+
+    private static readonly string[] Carreras =
+    {
+        "Ciencias de la Comunicación Social", "Comunicación Estratégica y Corporativa", "Marketing y Publicidad",
+        "Diseño Gráfico y Comunicación Visual", "Relaciones Públicas", "Comunicación Audiovisual", "Periodismo"
+    };
+
+    private static readonly string[] Modalidades =
+    {
+        "Tesis de grado", "Proyecto de grado", "Trabajo dirigido", "Graduación por excelencia", "Examen de grado"
+    };
+
+    private static readonly string[] Estudiantes =
+    {
+        "Camila Andrea Suárez Rojas", "Bruno Esteban Paz Cuéllar", "Fabiola Inés Vaca Méndez", "Sergio Antonio Rivero Lino",
+        "Karen Melissa Ortiz Banegas", "Nicolás Felipe Saucedo Durán", "Alejandra Belén Roca Terrazas", "Tomás Ignacio Justiniano Parada",
+        "Micaela Fernanda Antelo Chávez", "Joaquín Andrés Montero Ribera", "Daniela Abigail Flores Vargas", "Matías Gabriel Salvatierra Peña",
+        "Paula Victoria Arteaga Soria", "Leonardo José Coimbra Aguilera", "Ximena Lucía Herrera Galarza"
+    };
+
     private static readonly DatosAfiliado[] Afiliados =
     {
         new(1, "María Fernanda Rojas Vaca", "4812736", new(2015, 3, 12), 0),
@@ -191,6 +222,7 @@ public static class DatosDemo
         }
 
         NumerarRecibos(pagos);
+        CompletarFichas(afiliados);
         CargarDefensas(context, afiliados, directorio.Registro, hoy);
         CargarAvisos(context, directorio, hoy);
 
@@ -209,18 +241,74 @@ public static class DatosDemo
         }
     }
 
+    private static void CompletarFichas(Dictionary<int, Afiliado> afiliados)
+    {
+        var grados = new[] { "Lic.", "Lic.", "Lic.", "MSc." };
+        var documentacion = new[] { "Completa", "Incompleta", "Completa", "No tiene" };
+
+        foreach (var (registro, afiliado) in afiliados)
+        {
+            var nombres = afiliado.Nombre.Split(' ');
+            var grado = grados[registro % grados.Length];
+            var universidad = Universidades[registro % Universidades.Length].Nombre;
+            var carrera = Carreras[registro % 3 == 0 ? 0 : registro % Carreras.Length];
+
+            afiliado.Genero = nombres[0].EndsWith('a') ? "Femenino" : "Masculino";
+            afiliado.Telefono = $"7{(registro * 7919 % 9000000 + 1000000):0000000}";
+            afiliado.FechaNacimiento = new DateOnly(1968 + registro % 30, registro % 12 + 1, registro % 27 + 1);
+            afiliado.Correo = $"{Correo(nombres[0])}.{Correo(nombres[^2])}{registro}@correo-demo.bo";
+            afiliado.Profesion = $"Licenciatura en {carrera}";
+            afiliado.UniversidadEgreso = universidad;
+            afiliado.Titulos = grado == "MSc."
+                ? $"Licenciatura en {carrera}; Maestría en Comunicación Estratégica"
+                : $"Licenciatura en {carrera}";
+            afiliado.Grado = grado;
+            afiliado.Documentacion = documentacion[registro % documentacion.Length];
+
+            if (afiliado.EsTribunal)
+            {
+                afiliado.TribunalCarrera = carrera;
+                afiliado.TribunalUniversidad = universidad;
+                afiliado.TallerAprobado = registro != 36;
+                afiliado.ObservacionTribunal = registro == 36 ? "Debe aprobar el taller para tribunales antes de su próxima nominación." : null;
+            }
+        }
+    }
+
+    private static string Correo(string texto)
+    {
+        var descompuesto = texto.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        return new string(descompuesto.Where(char.IsAsciiLetter).ToArray());
+    }
+
     private static void CargarDefensas(CpcContext context, Dictionary<int, Afiliado> afiliados, string usuario, DateOnly hoy)
     {
+        var universidades = Universidades.ToDictionary(u => u.Nombre, u => new Universidad
+        {
+            Nombre = u.Nombre, Direccion = u.Direccion, Autoridad = u.Autoridad, Cargo = u.Cargo
+        });
+        var carreras = Carreras.Select(c => new Carrera { Nombre = c }).ToList();
+        var modalidades = Modalidades.Select(m => new Modalidad { Nombre = m }).ToList();
+        context.Universidades.AddRange(universidades.Values);
+        context.Carreras.AddRange(carreras);
+        context.Modalidades.AddRange(modalidades);
+
         var defensas = new List<(DatosDefensa Datos, Defensa Defensa)>();
         var numero = 1;
+        var horas = new[] { new TimeOnly(9, 0), new TimeOnly(10, 30), new TimeOnly(15, 0), new TimeOnly(17, 0) };
 
         foreach (var datos in Defensas.OrderByDescending(d => d.DiasAtras))
         {
             var fecha = hoy.AddDays(-datos.DiasAtras);
+            var universidad = universidades[datos.Universidad];
             var defensa = new Defensa
             {
-                NumeroOficio = $"OF-{fecha.Year}-{numero:000}", Universidad = datos.Universidad,
-                Carta = $"Carta N.º {120 + numero}", Fecha = fecha, Estado = EstadoDefensa.PorPagar
+                NumeroOficio = $"OF-{fecha.Year}-{numero:000}", Universidad = universidad,
+                Carta = $"Carta N.º {120 + numero}", Fecha = fecha, Estado = EstadoDefensa.PorPagar,
+                OficioUniversidad = $"{universidad.Nombre}/DC-{300 + numero}/{fecha.Year}", FechaRecepcion = fecha.AddDays(-12),
+                Estudiante = Estudiantes[(numero - 1) % Estudiantes.Length], Carrera = carreras[numero % carreras.Count],
+                Modalidad = modalidades[numero % modalidades.Count], Hora = horas[numero % horas.Length],
+                Direccion = universidad.Direccion, Aula = $"Aula {numero % 4 + 1}0{numero % 9 + 1}"
             };
             numero++;
             afiliados[datos.Tribunal].Defensas.Add(defensa);

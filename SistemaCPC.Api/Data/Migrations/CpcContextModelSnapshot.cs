@@ -96,6 +96,27 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.ToTable("Avisos");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Carrera", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Carreras");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Defensa", b =>
                 {
                     b.Property<int>("Id")
@@ -107,32 +128,67 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.Property<int>("AfiliadoId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Aula")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int?>("CarreraId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Carta")
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Estudiante")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
+
+                    b.Property<DateOnly?>("FechaRecepcion")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly?>("Hora")
+                        .HasColumnType("time");
+
+                    b.Property<int?>("ModalidadId")
+                        .HasColumnType("int");
 
                     b.Property<string>("NumeroOficio")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<string>("Universidad")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("nvarchar(80)");
+                    b.Property<string>("OficioUniversidad")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("UniversidadId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AfiliadoId");
+
+                    b.HasIndex("CarreraId");
+
+                    b.HasIndex("ModalidadId");
+
+                    b.HasIndex("NumeroOficio")
+                        .IsUnique();
+
+                    b.HasIndex("UniversidadId");
 
                     b.ToTable("Defensas");
                 });
@@ -156,6 +212,27 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.ToTable("FotosAfiliados");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Modalidad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Modalidades");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Pago", b =>
                 {
                     b.Property<int>("Id")
@@ -166,6 +243,10 @@ namespace SistemaCPC.Api.Data.Migrations
 
                     b.Property<int>("AfiliadoId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Detalle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
@@ -186,6 +267,10 @@ namespace SistemaCPC.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Universidad")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.HasKey("Id");
 
@@ -289,6 +374,39 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.ToTable("Bitacora");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Universidad", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Autoridad")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Cargo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Universidades");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -338,6 +456,14 @@ namespace SistemaCPC.Api.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Correo")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Documentacion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("EsTribunal")
                         .HasColumnType("bit");
 
@@ -350,6 +476,17 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.Property<DateOnly>("FechaInicioCobro")
                         .HasColumnType("date");
 
+                    b.Property<DateOnly?>("FechaNacimiento")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Genero")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Grado")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("MotivoBaja")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -360,6 +497,37 @@ namespace SistemaCPC.Api.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)")
                         .HasColumnName("Nombre");
+
+                    b.Property<string>("ObservacionTribunal")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Profesion")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("TallerAprobado")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Titulos")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TribunalCarrera")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TribunalUniversidad")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("UniversidadEgreso")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
 
                     b.HasDiscriminator().HasValue("Afiliado");
                 });
@@ -428,7 +596,29 @@ namespace SistemaCPC.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SistemaCPC.Api.Models.Carrera", "Carrera")
+                        .WithMany("Defensas")
+                        .HasForeignKey("CarreraId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SistemaCPC.Api.Models.Modalidad", "Modalidad")
+                        .WithMany("Defensas")
+                        .HasForeignKey("ModalidadId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("SistemaCPC.Api.Models.Universidad", "Universidad")
+                        .WithMany("Defensas")
+                        .HasForeignKey("UniversidadId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Afiliado");
+
+                    b.Navigation("Carrera");
+
+                    b.Navigation("Modalidad");
+
+                    b.Navigation("Universidad");
                 });
 
             modelBuilder.Entity("SistemaCPC.Api.Models.FotoAfiliado", b =>
@@ -464,9 +654,24 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.Navigation("Defensa");
                 });
 
+            modelBuilder.Entity("SistemaCPC.Api.Models.Carrera", b =>
+                {
+                    b.Navigation("Defensas");
+                });
+
             modelBuilder.Entity("SistemaCPC.Api.Models.Defensa", b =>
                 {
                     b.Navigation("Recibo");
+                });
+
+            modelBuilder.Entity("SistemaCPC.Api.Models.Modalidad", b =>
+                {
+                    b.Navigation("Defensas");
+                });
+
+            modelBuilder.Entity("SistemaCPC.Api.Models.Universidad", b =>
+                {
+                    b.Navigation("Defensas");
                 });
 
             modelBuilder.Entity("SistemaCPC.Api.Models.Afiliado", b =>

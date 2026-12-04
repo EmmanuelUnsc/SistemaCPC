@@ -44,6 +44,43 @@ public class Afiliado : Usuario
     [StringLength(20)]
     public string? MotivoBaja { get; set; }
 
+    [StringLength(20)]
+    public string? Genero { get; set; }
+
+    [StringLength(30)]
+    public string? Telefono { get; set; }
+
+    public DateOnly? FechaNacimiento { get; set; }
+
+    [StringLength(120)]
+    public string? Correo { get; set; }
+
+    [StringLength(100)]
+    public string? Profesion { get; set; }
+
+    [StringLength(80)]
+    public string? UniversidadEgreso { get; set; }
+
+    [StringLength(200)]
+    public string? Titulos { get; set; }
+
+    [StringLength(30)]
+    public string? Grado { get; set; }
+
+    [StringLength(100)]
+    public string? Documentacion { get; set; }
+
+    [StringLength(100)]
+    public string? TribunalCarrera { get; set; }
+
+    [StringLength(80)]
+    public string? TribunalUniversidad { get; set; }
+
+    public bool TallerAprobado { get; set; }
+
+    [StringLength(300)]
+    public string? ObservacionTribunal { get; set; }
+
     public List<Pago> Pagos { get; set; } = new();
 
     public List<Defensa> Defensas { get; set; } = new();

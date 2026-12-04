@@ -31,13 +31,33 @@ public abstract class ValidadorDefensa
     protected abstract Task<string?> Revisar(SolicitudDefensa solicitud);
 }
 
-public class ValidadorDatosCompletos : ValidadorDefensa
+public class ValidadorCatalogos : ValidadorDefensa
 {
-    protected override Task<string?> Revisar(SolicitudDefensa s)
+    private readonly CpcContext _context;
+
+    public ValidadorCatalogos(CpcContext context)
     {
-        var falta = string.IsNullOrWhiteSpace(s.NumeroOficio) || string.IsNullOrWhiteSpace(s.Universidad)
-                    || string.IsNullOrWhiteSpace(s.RegistroTribunal);
-        return Task.FromResult(falta ? "El oficio, la universidad y el tribunal son obligatorios." : null);
+        _context = context;
+    }
+
+    protected override async Task<string?> Revisar(SolicitudDefensa s)
+    {
+        if (!await _context.Universidades.AnyAsync(u => u.Id == s.UniversidadId))
+        {
+            return "La universidad elegida no está en el catálogo.";
+        }
+
+        if (s.CarreraId != null && !await _context.Carreras.AnyAsync(c => c.Id == s.CarreraId))
+        {
+            return "La carrera elegida no está en el catálogo.";
+        }
+
+        if (s.ModalidadId != null && !await _context.Modalidades.AnyAsync(m => m.Id == s.ModalidadId))
+        {
+            return "La modalidad elegida no está en el catálogo.";
+        }
+
+        return null;
     }
 }
 
@@ -76,30 +96,33 @@ public class ValidadorTribunalHabilitado : ValidadorDefensa
     }
 }
 
-public class ValidadorTopeMensual : ValidadorDefensa
+public class AvisoTopeMensual
 {
     private readonly CpcContext _context;
     private readonly ParametrosSistema _parametros;
     private readonly int? _defensaQueSeCorrige;
 
-    public ValidadorTopeMensual(CpcContext context, ParametrosSistema parametros, int? defensaQueSeCorrige = null)
+    public AvisoTopeMensual(CpcContext context, ParametrosSistema parametros, int? defensaQueSeCorrige = null)
     {
         _context = context;
         _parametros = parametros;
         _defensaQueSeCorrige = defensaQueSeCorrige;
     }
 
-    protected override async Task<string?> Revisar(SolicitudDefensa s)
+    public async Task<string?> Revisar(SolicitudDefensa s)
     {
         if (_parametros.TopeDefensasMes == 0)
         {
             return null;
         }
 
+        var fecha = s.Fecha!.Value;
         var delMes = await _context.Defensas.CountAsync(d =>
             d.Afiliado!.Registro == s.RegistroTribunal && d.Id != _defensaQueSeCorrige &&
-            d.Fecha.Year == s.Fecha.Year && d.Fecha.Month == s.Fecha.Month);
+            d.Fecha.Year == fecha.Year && d.Fecha.Month == fecha.Month);
 
-        return delMes >= _parametros.TopeDefensasMes ? "El tribunal ya llegó al tope de defensas del mes." : null;
+        return delMes >= _parametros.TopeDefensasMes
+            ? $"El tribunal ya tenía {delMes} defensas en {fecha:MM/yyyy} y el tope es {_parametros.TopeDefensasMes}: se registró igual, revise si conviene nominar a otro."
+            : null;
     }
 }

@@ -30,6 +30,8 @@ public static class DatosIniciales
             context.SaveChanges();
         }
 
+        CargarCatalogos(context);
+
         if (context.Parametros.Any())
         {
             return;
@@ -56,8 +58,39 @@ public static class DatosIniciales
         var meses = afiliado1.MesesTranscurridos(hoy) - 3;
         afiliado1.Pagos.Add(new Pago { NumeroRecibo = "R-0990", Fecha = hoy.AddMonths(-4), Monto = meses * 35, MesesCubiertos = meses, Origen = OrigenPago.Oficina });
 
-        afiliado1.Defensas.Add(new Defensa { NumeroOficio = "OF-215/2026", Universidad = "Universidad B", Carta = "Carta N.º 90", Fecha = hoy.AddDays(-40), Estado = EstadoDefensa.Pagada });
-        afiliado1.Defensas.Add(new Defensa { NumeroOficio = "OF-240/2026", Universidad = "Universidad A", Carta = "Carta N.º 98", Fecha = hoy.AddDays(-10) });
+        var universidadA = context.Universidades.First(u => u.Nombre == "Universidad A");
+        var universidadB = context.Universidades.First(u => u.Nombre == "Universidad B");
+        var pagada = new Defensa
+        {
+            NumeroOficio = "OF-215/2026", Universidad = universidadB, Carta = "Carta N.º 90", Fecha = hoy.AddDays(-40),
+            Estado = EstadoDefensa.Pagada,
+            Recibo = new ReciboDefensa { NumeroRecibo = "RD-0101", Fecha = hoy.AddDays(-25), Monto = 208 }
+        };
+        afiliado1.Defensas.Add(pagada);
+        afiliado1.Defensas.Add(new Defensa { NumeroOficio = "OF-240/2026", Universidad = universidadA, Carta = "Carta N.º 98", Fecha = hoy.AddDays(-10) });
+
+        context.SaveChanges();
+    }
+
+    private static void CargarCatalogos(CpcContext context)
+    {
+        if (!context.Universidades.Any())
+        {
+            context.Universidades.AddRange(
+                new Universidad { Nombre = "Universidad A", Direccion = "Av. de prueba 100", Autoridad = "Autoridad de prueba A", Cargo = "Director de carrera" },
+                new Universidad { Nombre = "Universidad B", Direccion = "Calle de prueba 200", Autoridad = "Autoridad de prueba B", Cargo = "Decano" });
+        }
+
+        if (!context.Carreras.Any())
+        {
+            context.Carreras.AddRange(new Carrera { Nombre = "Ciencias de la Comunicación" }, new Carrera { Nombre = "Comunicación Social" });
+        }
+
+        if (!context.Modalidades.Any())
+        {
+            context.Modalidades.AddRange(new Modalidad { Nombre = "Tesis de grado" }, new Modalidad { Nombre = "Proyecto de grado" },
+                new Modalidad { Nombre = "Examen de grado" });
+        }
 
         context.SaveChanges();
     }

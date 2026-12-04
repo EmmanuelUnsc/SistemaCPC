@@ -37,13 +37,11 @@ public class DefensasController : ControllerBase
     [ProducesResponseType<List<DefensaRespuesta>>(StatusCodes.Status200OK)]
     public async Task<List<DefensaRespuesta>> Listar()
     {
-        return await _context.Defensas
+        var defensas = await ConTribunalYRecibo()
             .OrderByDescending(d => d.Fecha)
             .ThenByDescending(d => d.Id)
-            .Select(d => new DefensaRespuesta(d.Id, d.NumeroOficio, d.Universidad, d.Carta, d.Fecha,
-                d.Afiliado!.Registro, d.Afiliado.Registro + " - " + d.Afiliado.Nombre, d.Estado.ToString(),
-                d.Recibo != null ? d.Recibo.NumeroRecibo : null))
             .ToListAsync();
+        return defensas.Select(Respuesta).ToList();
     }
 
     [HttpGet("{id:int}")]
@@ -63,11 +61,12 @@ public class DefensasController : ControllerBase
     }
 
     [HttpPost]
-    [EndpointSummary("CU-07: registrar una defensa (la valida una cadena: datos completos, oficio único, tribunal habilitado y tope mensual; RF-26 avisa si el tribunal está inactivo)")]
+    [EndpointSummary("CU-07: registrar una defensa (la valida una cadena: catálogos, oficio único y tribunal habilitado; avisa si el tribunal está inactivo, RF-26, o llegó al tope del mes, RF-34)")]
     [ProducesResponseType<DefensaGuardadaRespuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<DefensaGuardadaRespuesta>> Registrar(SolicitudDefensa solicitud)
     {
+        solicitud.NumeroOficio = solicitud.NumeroOficio.Trim();
         var error = await Validar(solicitud, null);
 
         if (error != null)
@@ -76,15 +75,13 @@ public class DefensasController : ControllerBase
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
-        var defensa = new Defensa
-        {
-            NumeroOficio = solicitud.NumeroOficio, Universidad = solicitud.Universidad, Carta = solicitud.Carta,
-            Fecha = solicitud.Fecha, AfiliadoId = tribunal.Id, Estado = EstadoDefensa.PorPagar
-        };
+        var advertencias = await Advertencias(solicitud, tribunal, null);
+        var defensa = new Defensa { AfiliadoId = tribunal.Id, Estado = EstadoDefensa.PorPagar };
+        CopiarDatos(defensa, solicitud);
         _context.Defensas.Add(defensa);
         await _context.SaveChangesAsync();
 
-        return Ok(RespuestaGuardada(defensa, tribunal));
+        return Ok(await RespuestaGuardada(defensa.Id, advertencias));
     }
 
     [HttpPut("{id:int}")]
@@ -107,6 +104,7 @@ public class DefensasController : ControllerBase
             return Conflict(new ErrorRespuesta("La defensa ya está pagada: no se puede cambiar el tribunal."));
         }
 
+        solicitud.NumeroOficio = solicitud.NumeroOficio.Trim();
         var error = await Validar(solicitud, id);
 
         if (error != null)
@@ -115,14 +113,12 @@ public class DefensasController : ControllerBase
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
-        defensa.NumeroOficio = solicitud.NumeroOficio;
-        defensa.Universidad = solicitud.Universidad;
-        defensa.Carta = solicitud.Carta;
-        defensa.Fecha = solicitud.Fecha;
+        var advertencias = await Advertencias(solicitud, tribunal, id);
+        CopiarDatos(defensa, solicitud);
         defensa.Afiliado = tribunal;
         await _context.SaveChangesAsync();
 
-        return Ok(RespuestaGuardada(defensa, tribunal));
+        return Ok(await RespuestaGuardada(defensa.Id, advertencias));
     }
 
     [HttpPost("{id:int}/pago")]
@@ -173,41 +169,71 @@ public class DefensasController : ControllerBase
 
     private Task<string?> Validar(SolicitudDefensa solicitud, int? defensaQueSeCorrige)
     {
-        var cadena = new ValidadorDatosCompletos();
+        var cadena = new ValidadorCatalogos(_context);
         cadena.Siguiente(new ValidadorOficioUnico(_context, defensaQueSeCorrige))
-              .Siguiente(new ValidadorTribunalHabilitado(_context))
-              .Siguiente(new ValidadorTopeMensual(_context, _parametros, defensaQueSeCorrige));
+              .Siguiente(new ValidadorTribunalHabilitado(_context));
 
         return cadena.Validar(solicitud);
     }
 
     private IQueryable<Defensa> ConTribunalYRecibo() =>
-        _context.Defensas.Include(d => d.Afiliado).Include(d => d.Recibo);
+        _context.Defensas
+            .Include(d => d.Afiliado)
+            .Include(d => d.Recibo)
+            .Include(d => d.Universidad)
+            .Include(d => d.Carrera)
+            .Include(d => d.Modalidad);
 
     private Task<Afiliado> TribunalConCuenta(string registro) =>
         _context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes).FirstAsync(a => a.Registro == registro);
 
-    private List<string> Advertencias(Afiliado tribunal)
+    private async Task<List<string>> Advertencias(SolicitudDefensa solicitud, Afiliado tribunal, int? defensaQueSeCorrige)
     {
+        var advertencias = new List<string>();
         var resumen = _estadoDeCuenta.Resumir(tribunal);
 
-        if (resumen.Estado != EstadoAfiliado.Inactivo)
+        if (resumen.Estado == EstadoAfiliado.Inactivo)
         {
-            return new();
+            advertencias.Add($"El tribunal tiene una deuda de Bs {resumen.Deuda:0.##} ({resumen.MesesAdeudados} meses): está inactivo y no es nominable.");
         }
 
-        return new()
+        var tope = await new AvisoTopeMensual(_context, _parametros, defensaQueSeCorrige).Revisar(solicitud);
+
+        if (tope != null)
         {
-            $"El tribunal tiene una deuda de Bs {resumen.Deuda:0.##} ({resumen.MesesAdeudados} meses): está inactivo y no es nominable."
-        };
+            advertencias.Add(tope);
+        }
+
+        return advertencias;
     }
 
-    private static DefensaRespuesta Respuesta(Defensa d) =>
-        new(d.Id, d.NumeroOficio, d.Universidad, d.Carta, d.Fecha, d.Afiliado!.Registro,
-            d.Afiliado.Registro + " - " + d.Afiliado.Nombre, d.Estado.ToString(), d.Recibo?.NumeroRecibo);
+    private static void CopiarDatos(Defensa defensa, SolicitudDefensa s)
+    {
+        defensa.NumeroOficio = s.NumeroOficio;
+        defensa.UniversidadId = s.UniversidadId!.Value;
+        defensa.Carta = (s.Carta ?? string.Empty).Trim();
+        defensa.Fecha = s.Fecha!.Value;
+        defensa.OficioUniversidad = Limpiar(s.OficioUniversidad);
+        defensa.FechaRecepcion = s.FechaRecepcion;
+        defensa.Estudiante = Limpiar(s.Estudiante);
+        defensa.CarreraId = s.CarreraId;
+        defensa.ModalidadId = s.ModalidadId;
+        defensa.Hora = s.Hora;
+        defensa.Direccion = Limpiar(s.Direccion);
+        defensa.Aula = Limpiar(s.Aula);
+    }
 
-    private DefensaGuardadaRespuesta RespuestaGuardada(Defensa d, Afiliado tribunal) =>
-        new(d.Id, d.NumeroOficio, d.Universidad, d.Carta, d.Fecha, tribunal.Registro,
-            tribunal.Registro + " - " + tribunal.Nombre, d.Estado.ToString(), d.Recibo?.NumeroRecibo,
-            Advertencias(tribunal));
+    private static string? Limpiar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
+
+    private static DefensaRespuesta Respuesta(Defensa d) =>
+        new(d.Id, d.NumeroOficio, d.UniversidadId, d.Universidad!.Nombre, d.Carta, d.Fecha, d.Afiliado!.Registro,
+            d.Afiliado.Registro + " - " + d.Afiliado.Nombre, d.Estado.ToString(), d.Recibo?.NumeroRecibo,
+            d.OficioUniversidad, d.FechaRecepcion, d.Estudiante, d.CarreraId, d.Carrera?.Nombre, d.ModalidadId,
+            d.Modalidad?.Nombre, d.Hora, d.Direccion, d.Aula);
+
+    private async Task<DefensaGuardadaRespuesta> RespuestaGuardada(int id, List<string> advertencias)
+    {
+        var guardada = await ConTribunalYRecibo().AsNoTracking().FirstAsync(d => d.Id == id);
+        return new DefensaGuardadaRespuesta(Respuesta(guardada), advertencias);
+    }
 }

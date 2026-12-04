@@ -17,22 +17,6 @@ public class ParametrosSolicitud
     public int TopeDefensasMes { get; set; }
 }
 
-public class SolicitudDefensa
-{
-    public string NumeroOficio { get; set; } = string.Empty;
-    public string Universidad { get; set; } = string.Empty;
-    public string Carta { get; set; } = string.Empty;
-    public DateOnly Fecha { get; set; }
-    public string RegistroTribunal { get; set; } = string.Empty;
-}
-
-public record DefensaRespuesta(int Id, string NumeroOficio, string Universidad, string Carta, DateOnly Fecha,
-    string RegistroTribunal, string Tribunal, string Estado, string? NumeroRecibo);
-
-public record DefensaGuardadaRespuesta(int Id, string NumeroOficio, string Universidad, string Carta, DateOnly Fecha,
-    string RegistroTribunal, string Tribunal, string Estado, string? NumeroRecibo, List<string> Advertencias)
-    : DefensaRespuesta(Id, NumeroOficio, Universidad, Carta, Fecha, RegistroTribunal, Tribunal, Estado, NumeroRecibo);
-
 public record PagoDelHistorial(string NumeroRecibo, DateOnly Fecha, decimal Monto, int MesesCubiertos);
 
 public record AjusteDelHistorial(string Tipo, DateOnly Fecha, decimal Monto, string Motivo);

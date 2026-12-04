@@ -18,6 +18,9 @@ public class CpcContext : DbContext
     public DbSet<FotoAfiliado> FotosAfiliados => Set<FotoAfiliado>();
     public DbSet<ReciboDefensa> RecibosDefensas => Set<ReciboDefensa>();
     public DbSet<Aviso> Avisos => Set<Aviso>();
+    public DbSet<Universidad> Universidades => Set<Universidad>();
+    public DbSet<Carrera> Carreras => Set<Carrera>();
+    public DbSet<Modalidad> Modalidades => Set<Modalidad>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuracion)
     {
@@ -68,6 +71,29 @@ public class CpcContext : DbContext
             .HasOne(a => a.MiembroDirectorio)
             .WithMany()
             .HasForeignKey(a => a.MiembroDirectorioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Universidad>().HasIndex(u => u.Nombre).IsUnique();
+        modelBuilder.Entity<Carrera>().HasIndex(c => c.Nombre).IsUnique();
+        modelBuilder.Entity<Modalidad>().HasIndex(m => m.Nombre).IsUnique();
+        modelBuilder.Entity<Defensa>().HasIndex(d => d.NumeroOficio).IsUnique();
+
+        modelBuilder.Entity<Defensa>()
+            .HasOne(d => d.Universidad)
+            .WithMany(u => u.Defensas)
+            .HasForeignKey(d => d.UniversidadId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Defensa>()
+            .HasOne(d => d.Carrera)
+            .WithMany(c => c.Defensas)
+            .HasForeignKey(d => d.CarreraId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Defensa>()
+            .HasOne(d => d.Modalidad)
+            .WithMany(m => m.Defensas)
+            .HasForeignKey(d => d.ModalidadId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

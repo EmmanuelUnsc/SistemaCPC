@@ -18,6 +18,12 @@ public class Pago
 
     public OrigenPago Origen { get; set; }
 
+    [StringLength(200)]
+    public string? Detalle { get; set; }
+
+    [StringLength(80)]
+    public string? Universidad { get; set; }
+
     public int AfiliadoId { get; set; }
     public Afiliado? Afiliado { get; set; }
 }

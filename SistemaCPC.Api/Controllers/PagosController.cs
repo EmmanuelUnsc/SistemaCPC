@@ -58,6 +58,7 @@ public class PagosController : ControllerBase
         {
             var corregido = await _pagos.Corregir(pago, afiliado, solicitud.MesesCubiertos,
                 solicitud.Motivo.Trim(), User.Identity!.Name!);
+            await GuardarDatosAdicionales(corregido, solicitud);
             return Ok(Respuesta(corregido));
         }
         catch (ArgumentException ex)
@@ -131,10 +132,11 @@ public class PagosController : ControllerBase
         }
 
         return await Registrar(solicitud.Registro, solicitud.MesesCubiertos,
-            new RegistroPagoOficina(_context, _parametros, numeroRecibo, solicitud.Fecha));
+            new RegistroPagoOficina(_context, _parametros, numeroRecibo, solicitud.Fecha), solicitud);
     }
 
-    private async Task<ActionResult<PagoRespuesta>> Registrar(string registro, int meses, RegistroDePago registroDePago)
+    private async Task<ActionResult<PagoRespuesta>> Registrar(string registro, int meses, RegistroDePago registroDePago,
+        DatosAdicionalesPago? datosAdicionales = null)
     {
         var afiliado = await _context.Afiliados
             .Include(a => a.Pagos)
@@ -149,6 +151,12 @@ public class PagosController : ControllerBase
         try
         {
             var pago = await registroDePago.Registrar(afiliado, meses);
+
+            if (datosAdicionales != null)
+            {
+                await GuardarDatosAdicionales(pago, datosAdicionales);
+            }
+
             return Ok(Respuesta(pago));
         }
         catch (ArgumentException ex)
@@ -160,6 +168,13 @@ public class PagosController : ControllerBase
     private static string NormalizarRecibo(string numeroRecibo) =>
         string.Join(' ', numeroRecibo.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
+    private async Task GuardarDatosAdicionales(Pago pago, DatosAdicionalesPago datos)
+    {
+        pago.Detalle = string.IsNullOrWhiteSpace(datos.Detalle) ? null : datos.Detalle.Trim();
+        pago.Universidad = string.IsNullOrWhiteSpace(datos.Universidad) ? null : datos.Universidad.Trim();
+        await _context.SaveChangesAsync();
+    }
+
     private static PagoRespuesta Respuesta(Pago p) =>
-        new(p.NumeroRecibo, p.Fecha, p.Monto, p.MesesCubiertos, p.Origen.ToString());
+        new(p.NumeroRecibo, p.Fecha, p.Monto, p.MesesCubiertos, p.Origen.ToString(), p.Detalle, p.Universidad);
 }

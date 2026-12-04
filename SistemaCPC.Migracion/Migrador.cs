@@ -34,6 +34,9 @@ public class Migrador
 
     public List<string> Observaciones { get; } = new();
     public Dictionary<int, Afiliado> Afiliados { get; } = new();
+    public Dictionary<string, Universidad> Universidades { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Carrera> Carreras { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Modalidad> Modalidades { get; } = new(StringComparer.OrdinalIgnoreCase);
     public int MesesDesdeDetalle { get; private set; }
     public int MesesDesdeMonto { get; private set; }
 
@@ -45,12 +48,76 @@ public class Migrador
 
     public void Convertir()
     {
+        CargarCatalogos();
         CargarAfiliados();
         CargarPagos();
         CargarSistemaAntiguo();
         CargarDefensas();
         AplicarBajasSinFecha();
         CifrarContrasenas();
+    }
+
+    private void CargarCatalogos()
+    {
+        foreach (var universidad in _datos.Universidades)
+        {
+            BuscarUniversidad(universidad.Nombre).Direccion ??= Recortar(universidad.Direccion, 200);
+        }
+
+        foreach (var modalidad in _datos.Modalidades)
+        {
+            BuscarModalidad(modalidad);
+        }
+    }
+
+    private Universidad BuscarUniversidad(string nombre)
+    {
+        var limpio = Regex.Replace(nombre, @"\s+", " ").Trim();
+        limpio = limpio.Length == 0 ? "Sin dato" : Recortar(limpio, 80)!;
+        if (!Universidades.TryGetValue(limpio, out var universidad))
+        {
+            universidad = new Universidad { Nombre = limpio };
+            Universidades.Add(limpio, universidad);
+        }
+        return universidad;
+    }
+
+    private Carrera? BuscarCarrera(string nombre)
+    {
+        var limpio = Recortar(Regex.Replace(nombre, @"\s+", " "), 100);
+        if (limpio == null)
+        {
+            return null;
+        }
+
+        if (!Carreras.TryGetValue(limpio, out var carrera))
+        {
+            carrera = new Carrera { Nombre = limpio };
+            Carreras.Add(limpio, carrera);
+        }
+        return carrera;
+    }
+
+    private Modalidad? BuscarModalidad(string nombre)
+    {
+        var limpio = Recortar(Regex.Replace(nombre, @"\s+", " "), 100);
+        if (limpio == null)
+        {
+            return null;
+        }
+
+        if (!Modalidades.TryGetValue(limpio, out var modalidad))
+        {
+            modalidad = new Modalidad { Nombre = limpio };
+            Modalidades.Add(limpio, modalidad);
+        }
+        return modalidad;
+    }
+
+    private static string? Recortar(string texto, int largo)
+    {
+        var limpio = texto.Trim();
+        return limpio.Length == 0 ? null : limpio.Length > largo ? limpio[..largo] : limpio;
     }
 
     private void CargarAfiliados()
@@ -85,6 +152,27 @@ public class Migrador
                 FechaInicioCobro = inicio.Value,
                 EsTribunal = _datos.TribunalesHabilitados.Contains(cliente.Registro)
             };
+
+            if (ficha != null)
+            {
+                afiliado.Genero = Recortar(ficha.Genero, 20);
+                afiliado.Telefono = Recortar(ficha.Telefono, 30);
+                afiliado.FechaNacimiento = ficha.Nacimiento;
+                afiliado.Correo = Recortar(ficha.Correo, 120);
+                afiliado.Profesion = Recortar(ficha.Profesion, 100);
+                afiliado.UniversidadEgreso = Recortar(ficha.UniversidadEgreso, 80);
+                afiliado.Titulos = Recortar(ficha.Titulos, 200);
+                afiliado.Grado = Recortar(ficha.Grado, 30);
+                afiliado.Documentacion = Recortar(ficha.Documentacion, 100);
+            }
+
+            if (_datos.Tribunales.TryGetValue(cliente.Registro, out var tribunal))
+            {
+                afiliado.TribunalCarrera = Recortar(tribunal.Carrera, 100);
+                afiliado.TribunalUniversidad = Recortar(tribunal.Universidad, 80);
+                afiliado.TallerAprobado = tribunal.Taller.Equals("SI", StringComparison.OrdinalIgnoreCase);
+                afiliado.ObservacionTribunal = Recortar(tribunal.Observacion, 300);
+            }
 
             if (cliente.Estado == "Renunció")
             {
@@ -140,7 +228,8 @@ public class Migrador
                 Fecha = fecha.Value,
                 Monto = pago.Monto,
                 MesesCubiertos = MesesCubiertos(pago),
-                Origen = OrigenPago.Oficina
+                Origen = OrigenPago.Oficina,
+                Detalle = Recortar(pago.Detalle, 200)
             });
         }
     }
@@ -165,6 +254,8 @@ public class Migrador
     private void CargarDefensas()
     {
         int? anioAnterior = null;
+        var oficios = new HashSet<string>();
+        var oficiosConAnio = 0;
 
         foreach (var defensa in _datos.Defensas)
         {
@@ -187,12 +278,51 @@ public class Migrador
             }
 
             anioAnterior = fecha.Value.Year;
+            var oficio = Recortar(defensa.Oficio, 30) ?? "S/N";
+            if (!oficios.Add(oficio))
+            {
+                var conAnio = Recortar($"{oficio}/{fecha.Value.Year}", 30)!;
+                if (oficios.Add(conAnio))
+                {
+                    oficio = conAnio;
+                    oficiosConAnio++;
+                }
+                else
+                {
+                    var sufijo = $"-{defensa.Fila}";
+                    var nuevo = (oficio.Length + sufijo.Length > 30 ? oficio[..(30 - sufijo.Length)] : oficio) + sufijo;
+                    if (oficio != "S/N")
+                    {
+                        Observaciones.Add($"{defensa.Registro}	Oficio repetido «{oficio}» también en {fecha.Value.Year} (fila {defensa.Fila}): se carga como «{nuevo}».");
+                    }
+                    oficio = nuevo;
+                    oficios.Add(oficio);
+                }
+            }
+
+            var universidad = BuscarUniversidad(defensa.Universidad);
+            universidad.Autoridad = Recortar(defensa.CartaDirigidaA, 120) ?? universidad.Autoridad;
+            universidad.Cargo = Recortar(defensa.Cargo, 120) ?? universidad.Cargo;
+
             afiliado.Defensas.Add(new Defensa
             {
-                NumeroOficio = string.IsNullOrEmpty(defensa.Oficio) ? "S/N" : defensa.Oficio,
-                Universidad = string.IsNullOrEmpty(defensa.Universidad) ? "Sin dato" : defensa.Universidad,
-                Fecha = fecha.Value
+                NumeroOficio = oficio,
+                Universidad = universidad,
+                Fecha = fecha.Value,
+                OficioUniversidad = Recortar(defensa.OficioUniversidad, 60),
+                FechaRecepcion = defensa.Recibido,
+                Estudiante = Recortar(defensa.Estudiante, 150),
+                Carrera = BuscarCarrera(defensa.Carrera),
+                Modalidad = BuscarModalidad(defensa.Modalidad),
+                Hora = defensa.Hora,
+                Direccion = Recortar(defensa.Direccion, 200),
+                Aula = Recortar(defensa.Aula, 60)
             });
+        }
+
+        if (oficiosConAnio > 0)
+        {
+            Observaciones.Add($"-	{oficiosConAnio} defensas repiten el número de oficio de otro año (la numeración vuelve a empezar cada año): se cargan como «número/año» para que el oficio sea único.");
         }
 
         foreach (var (registro, pagadas) in _datos.PagosDeDefensa)

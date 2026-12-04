@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaCPC.Api.Configuracion;
 using SistemaCPC.Api.Data;
+using SistemaCPC.Api.Models;
 using SistemaCPC.Api.Servicios;
 
 namespace SistemaCPC.Api.Reportes;
@@ -13,6 +14,15 @@ public class Reporte
     public List<string> Columnas { get; set; } = new();
     public List<List<string>> Filas { get; set; } = new();
     public Dictionary<string, int> Totales { get; set; } = new();
+    public string? TituloGrupos { get; set; }
+    public List<GrupoReporte> Grupos { get; set; } = new();
+}
+
+public class GrupoReporte
+{
+    public string Nombre { get; set; } = string.Empty;
+    public List<List<string>> Filas { get; set; } = new();
+    public Dictionary<string, int> Subtotales { get; set; } = new();
 }
 
 // Patrón Builder
@@ -28,6 +38,11 @@ public abstract class ConstructorReporte
         Context = context;
         Parametros = parametros;
     }
+
+    protected static IEnumerable<Afiliado> PorNumeroDeRegistro(IEnumerable<Afiliado> afiliados) =>
+        afiliados
+            .OrderBy(a => int.TryParse(a.Registro, out var numero) ? numero : int.MaxValue)
+            .ThenBy(a => a.Registro);
 
     public void DefinirPeriodo(DateOnly? desde, DateOnly? hasta)
     {
@@ -59,6 +74,7 @@ public class ReporteDefensas : ConstructorReporte
 
         var defensas = await Context.Defensas
             .Include(d => d.Afiliado)
+            .Include(d => d.Universidad)
             .Where(d => d.Fecha >= desde && d.Fecha <= hasta)
             .OrderBy(d => d.Fecha)
             .ToListAsync();
@@ -66,17 +82,31 @@ public class ReporteDefensas : ConstructorReporte
         // Patrón Iterator: lo da C# con foreach y LINQ
         foreach (var d in defensas)
         {
-            Reporte.Filas.Add(new() { d.NumeroOficio, $"{d.Afiliado!.Registro} - {d.Afiliado.Nombre}", d.Universidad,
+            Reporte.Filas.Add(new() { d.NumeroOficio, $"{d.Afiliado!.Registro} - {d.Afiliado.Nombre}", d.Universidad!.Nombre,
                 d.Fecha.ToString("dd/MM/yyyy"), d.Estado.ToString() });
         }
 
         _tribunales = defensas.Select(d => d.AfiliadoId).Distinct().Count();
+
+        Reporte.TituloGrupos = "Defensas por tribunal";
+        Reporte.Grupos = Reporte.Filas
+            .GroupBy(f => f[1])
+            .Select(g => new GrupoReporte
+            {
+                Nombre = g.Key,
+                Filas = g.ToList(),
+                Subtotales = new() { ["Defensas"] = g.Count(), ["Por pagar"] = g.Count(f => f[4] == nameof(EstadoDefensa.PorPagar)) }
+            })
+            .OrderByDescending(g => g.Filas.Count)
+            .ThenBy(g => g.Nombre)
+            .ToList();
     }
 
     public override void AgregarTotales()
     {
         Reporte.Totales["Defensas"] = Reporte.Filas.Count;
         Reporte.Totales["Tribunales distintos"] = _tribunales;
+        Reporte.Totales["Por pagar"] = Reporte.Filas.Count(f => f[4] == nameof(EstadoDefensa.PorPagar));
     }
 }
 
@@ -94,9 +124,9 @@ public class ReporteAfiliadosPorEstado : ConstructorReporte
 
     public override async Task AgregarFilas()
     {
-        var afiliados = await Context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes).OrderBy(a => a.Registro).ToListAsync();
+        var afiliados = await Context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes).ToListAsync();
 
-        foreach (var a in afiliados)
+        foreach (var a in PorNumeroDeRegistro(afiliados))
         {
             var resumen = _estadoDeCuenta.Resumir(a);
             Reporte.Filas.Add(new() { a.Registro, a.Nombre, resumen.Estado.ToString(), resumen.Deuda.ToString("0.00") });
@@ -105,7 +135,7 @@ public class ReporteAfiliadosPorEstado : ConstructorReporte
 
     public override void AgregarTotales()
     {
-        foreach (var estado in Enum.GetNames<Models.EstadoAfiliado>())
+        foreach (var estado in Enum.GetNames<EstadoAfiliado>())
         {
             Reporte.Totales[estado] = Reporte.Filas.Count(f => f[2] == estado);
         }
@@ -121,18 +151,20 @@ public class MatrizAfiliados : ConstructorReporte
     {
         _estadoDeCuenta = estadoDeCuenta;
         Reporte.Titulo = "Matriz de afiliados";
-        Reporte.Columnas = new() { "Registro", "Nombre", "Afiliación", "Estado", "Deuda (Bs)", "Meses" };
+        Reporte.Columnas = new() { "Registro", "Nombre", "Afiliación", "Contacto", "Profesión", "Estado", "Deuda (Bs)", "Meses" };
     }
 
     public override async Task AgregarFilas()
     {
-        var afiliados = await Context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes).OrderBy(a => a.Registro).ToListAsync();
+        var afiliados = await Context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes).ToListAsync();
 
-        foreach (var a in afiliados)
+        foreach (var a in PorNumeroDeRegistro(afiliados))
         {
             var resumen = _estadoDeCuenta.Resumir(a);
-            Reporte.Filas.Add(new() { a.Registro, a.Nombre, a.FechaAfiliacion.ToString("dd/MM/yyyy"),
-                resumen.Estado.ToString(), resumen.Deuda.ToString("0.00"), resumen.MesesAdeudados.ToString() });
+            var contacto = string.Join(" / ", new[] { a.Telefono, a.Correo }.Where(c => !string.IsNullOrWhiteSpace(c)));
+            Reporte.Filas.Add(new() { a.Registro, a.Nombre, a.FechaAfiliacion.ToString("dd/MM/yyyy"), contacto,
+                a.Profesion ?? string.Empty, resumen.Estado.ToString(), resumen.Deuda.ToString("0.00"),
+                resumen.MesesAdeudados.ToString() });
         }
     }
 
