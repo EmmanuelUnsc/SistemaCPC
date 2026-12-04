@@ -36,8 +36,9 @@
 {
     var porTribunal = reporte.Filas
         .GroupBy(f => f[1])
-        .Select(g => (Tribunal: g.Key, Defensas: g.Count(), PorPagar: g.Count(f => f[4] == "PorPagar")))
+        .Select(g => (Tribunal: g.Key, Defensas: g.Count(), PorPagar: g.Count(f => f[4] == "Por pagar")))
         .OrderByDescending(t => t.Defensas)
+        .ThenBy(t => int.TryParse(t.Tribunal.Split(" - ")[0], out var numero) ? numero : int.MaxValue)
         .ThenBy(t => t.Tribunal)
         .ToList();
 
@@ -91,9 +92,9 @@
                                     <tr>
                                         @foreach (var celda in f)
                                         {
-                                            if (celda == "PorPagar" || celda == "Pagada")
+                                            if (celda == "Por pagar" || celda == "Pagada")
                                             {
-                                                <td><span class="badge @(celda == "Pagada" ? "text-bg-success" : "text-bg-warning")">@(celda == "PorPagar" ? "Por pagar" : celda)</span></td>
+                                                <td><span class="badge @(celda == "Pagada" ? "text-bg-success" : "text-bg-warning")">@celda</span></td>
                                             }
                                             else
                                             {

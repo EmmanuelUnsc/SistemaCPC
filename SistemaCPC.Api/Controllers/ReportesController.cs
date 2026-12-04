@@ -35,7 +35,16 @@ public class ReportesController : ControllerBase
     [HttpGet("defensas")]
     [EndpointSummary("CU-09: defensas del período con totales")]
     [ProducesResponseType<Reporte>(StatusCodes.Status200OK)]
-    public Task<Reporte> Defensas(DateOnly? desde, DateOnly? hasta) => GenerarReporte("defensas", desde, hasta)!;
+    [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Reporte>> Defensas(DateOnly? desde, DateOnly? hasta)
+    {
+        if (desde > hasta)
+        {
+            return BadRequest(new ErrorRespuesta(FechasInvertidas));
+        }
+
+        return await GenerarReporte("defensas", desde, hasta)!;
+    }
 
     [HttpGet("estados")]
     [EndpointSummary("CU-09: cantidad de afiliados por estado")]
@@ -51,9 +60,15 @@ public class ReportesController : ControllerBase
     [EndpointSummary("CU-09: descargar un reporte en Excel (defensas, estados o matriz)")]
     [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/json")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DescargarExcel(string tipo, DateOnly? desde, DateOnly? hasta)
     {
+        if (desde > hasta)
+        {
+            return BadRequest(new ErrorRespuesta(FechasInvertidas));
+        }
+
         var generando = GenerarReporte(tipo, desde, hasta);
 
         if (generando == null)
@@ -64,6 +79,8 @@ public class ReportesController : ControllerBase
         var archivo = _exportador.Exportar(await generando);
         return File(archivo, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Reporte {tipo}.xlsx");
     }
+
+    private const string FechasInvertidas = "La fecha «desde» no puede ser posterior a la fecha «hasta».";
 
     private Task<Reporte>? GenerarReporte(string tipo, DateOnly? desde, DateOnly? hasta)
     {

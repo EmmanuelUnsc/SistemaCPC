@@ -5,6 +5,8 @@ using SistemaCPC.Api.Dtos;
 
 namespace SistemaCPC.Api.Validaciones;
 
+public record ErrorDefensa(string Mensaje, bool EsConflicto = false);
+
 // Patrón Chain of Responsibility
 public abstract class ValidadorDefensa
 {
@@ -16,7 +18,7 @@ public abstract class ValidadorDefensa
         return validador;
     }
 
-    public async Task<string?> Validar(SolicitudDefensa solicitud)
+    public async Task<ErrorDefensa?> Validar(SolicitudDefensa solicitud)
     {
         var error = await Revisar(solicitud);
 
@@ -28,7 +30,7 @@ public abstract class ValidadorDefensa
         return await _siguiente.Validar(solicitud);
     }
 
-    protected abstract Task<string?> Revisar(SolicitudDefensa solicitud);
+    protected abstract Task<ErrorDefensa?> Revisar(SolicitudDefensa solicitud);
 }
 
 public class ValidadorCatalogos : ValidadorDefensa
@@ -40,21 +42,21 @@ public class ValidadorCatalogos : ValidadorDefensa
         _context = context;
     }
 
-    protected override async Task<string?> Revisar(SolicitudDefensa s)
+    protected override async Task<ErrorDefensa?> Revisar(SolicitudDefensa s)
     {
         if (!await _context.Universidades.AnyAsync(u => u.Id == s.UniversidadId))
         {
-            return "La universidad elegida no está en el catálogo.";
+            return new ErrorDefensa("La universidad elegida no está en el catálogo.");
         }
 
         if (s.CarreraId != null && !await _context.Carreras.AnyAsync(c => c.Id == s.CarreraId))
         {
-            return "La carrera elegida no está en el catálogo.";
+            return new ErrorDefensa("La carrera elegida no está en el catálogo.");
         }
 
         if (s.ModalidadId != null && !await _context.Modalidades.AnyAsync(m => m.Id == s.ModalidadId))
         {
-            return "La modalidad elegida no está en el catálogo.";
+            return new ErrorDefensa("La modalidad elegida no está en el catálogo.");
         }
 
         return null;
@@ -72,10 +74,10 @@ public class ValidadorOficioUnico : ValidadorDefensa
         _defensaQueSeCorrige = defensaQueSeCorrige;
     }
 
-    protected override async Task<string?> Revisar(SolicitudDefensa s)
+    protected override async Task<ErrorDefensa?> Revisar(SolicitudDefensa s)
     {
         var existe = await _context.Defensas.AnyAsync(d => d.NumeroOficio == s.NumeroOficio && d.Id != _defensaQueSeCorrige);
-        return existe ? "Ese número de oficio ya fue registrado." : null;
+        return existe ? new ErrorDefensa("Ese número de oficio ya fue registrado.", EsConflicto: true) : null;
     }
 }
 
@@ -88,11 +90,11 @@ public class ValidadorTribunalHabilitado : ValidadorDefensa
         _context = context;
     }
 
-    protected override async Task<string?> Revisar(SolicitudDefensa s)
+    protected override async Task<ErrorDefensa?> Revisar(SolicitudDefensa s)
     {
         var habilitado = await _context.Afiliados.AnyAsync(a =>
             a.Registro == s.RegistroTribunal && a.EsTribunal && a.FechaBaja == null);
-        return habilitado ? null : "El tribunal no existe o no está habilitado.";
+        return habilitado ? null : new ErrorDefensa("El tribunal no existe o no está habilitado.");
     }
 }
 
@@ -122,7 +124,7 @@ public class AvisoTopeMensual
             d.Fecha.Year == fecha.Year && d.Fecha.Month == fecha.Month);
 
         return delMes >= _parametros.TopeDefensasMes
-            ? $"El tribunal ya tenía {delMes} defensas en {fecha:MM/yyyy} y el tope es {_parametros.TopeDefensasMes}: se registró igual, revise si conviene nominar a otro."
+            ? $"El tribunal ya tenía {delMes} {(delMes == 1 ? "defensa" : "defensas")} en {fecha:MM/yyyy} y el tope es {_parametros.TopeDefensasMes}: se registró igual, revise si conviene nominar a otro."
             : null;
     }
 }

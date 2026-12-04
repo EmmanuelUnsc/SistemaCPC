@@ -9,6 +9,7 @@ namespace SistemaCPC.Web.Controllers;
 public class ReportesController : Controller
 {
     private const int PorPagina = 20;
+    private const string FechasInvertidas = "La fecha «Desde» no puede ser posterior a «Hasta».";
 
     private readonly ProxyApi _api;
 
@@ -24,7 +25,7 @@ public class ReportesController : Controller
 
         if (pantalla.Desde > pantalla.Hasta)
         {
-            ViewData["Error"] = "La fecha «Desde» no puede ser posterior a «Hasta».";
+            ViewData["Error"] = FechasInvertidas;
             return View(pantalla);
         }
 
@@ -75,6 +76,11 @@ public class ReportesController : Controller
         if (volver == null)
         {
             return NotFound();
+        }
+
+        if (tipo == "defensas" && desde > hasta)
+        {
+            return RedirectToAction(volver, new { desde, hasta });
         }
 
         var periodo = tipo == "defensas" ? Periodo(desde, hasta) : string.Empty;

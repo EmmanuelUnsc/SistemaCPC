@@ -270,7 +270,12 @@ public static class DatosDemo
                 afiliado.TribunalCarrera = carrera;
                 afiliado.TribunalUniversidad = universidad;
                 afiliado.TallerAprobado = registro != 36;
-                afiliado.ObservacionTribunal = registro == 36 ? "Debe aprobar el taller para tribunales antes de su próxima nominación." : null;
+                afiliado.ObservacionTribunal = registro switch
+                {
+                    36 => "Debe aprobar el taller para tribunales antes de su próxima nominación.",
+                    33 => "Tiene pendiente la entrega del acta firmada de su última defensa.",
+                    _ => null
+                };
             }
         }
     }

@@ -145,11 +145,15 @@ dotnet run --project SistemaCPC.Web --launch-profile http
 |---|---|---|
 | dir01 | dir123 | Directorio |
 | admin | admin123 | Superadministrador |
-| 7 | 7 | Afiliado activo, al día |
-| 14 | 14 | Afiliado inactivo |
-| 10 | 10 | Afiliado con saldo a favor |
-| 3 | 3 | Tribunal habilitado |
-| 36 | 36 | Tribunal inactivo (advertencia RF-26 al registrarle una defensa) |
+| 7 | 7 | Afiliado activo, al día (con Bs 105 adelantados) |
+| 14 | 14 | Afiliado inactivo (debe Bs 770, 22 meses) |
+| 10 | 10 | Afiliado con saldo a favor (Bs 175) |
+| 3 | 3 | Tribunal habilitado, sin deuda ni observación ni defensas por pagar (no da avisos RF-26) |
+| 5 | 5 | Tribunal al que el Colegio le debe Bs 208 (una defensa por pagar) |
+| 27 | 27 | Tribunal con deuda de aportes de Bs 70: el Colegio le debe Bs 138 (Bs 208 − Bs 70); aviso RF-26 por deuda |
+| 18 | 18 | Tribunal activo con deuda de Bs 35 (1 mes): aviso RF-26 por deuda al registrarle una defensa |
+| 33 | 33 | Tribunal con observación (acta pendiente): aviso RF-26 por la observación |
+| 36 | 36 | Tribunal inactivo (debe Bs 245, 7 meses) y con observación: aviso RF-26 de inactivo y de la observación |
 
 ## Usuarios de prueba
 
@@ -189,14 +193,14 @@ Un afiliado solo puede ver su propia información (RF-02).
 | DELETE | `/api/afiliados/{registro}` | CU-06 Eliminar un afiliado cargado por error (204; 404 si no existe; 409 si tiene pagos, defensas o ajustes) | Directorio | |
 | POST | `/api/afiliados/{registro}/baja` | CU-06 Registrar baja (RF-25) | Directorio | |
 | PUT / GET | `/api/afiliados/{registro}/foto` | CU-06 Guardar y ver la foto (JPG o PNG, hasta 2 MB) | Directorio | |
-| GET | `/api/reportes/defensas?desde=&hasta=` | CU-09 Defensas del período | Directorio | Builder |
+| GET | `/api/reportes/defensas?desde=&hasta=` | CU-09 Defensas del período (400 si `desde` es posterior a `hasta`; también en el Excel) | Directorio | Builder |
 | GET | `/api/reportes/estados` | CU-09 Afiliados por estado | Directorio | Builder |
 | GET | `/api/reportes/matriz` | CU-09 Matriz de afiliados | Directorio | Builder |
 | GET | `/api/reportes/{tipo}/excel` | CU-09 Descargar en Excel (`defensas`, `estados`, `matriz`) | Directorio | Builder + Adapter |
 | GET | `/api/defensas` | CU-07 Gestionar defensas (consulta) | Directorio | |
 | GET | `/api/defensas/{id}` | CU-07 Ver una defensa (404 si no existe) | Directorio | |
-| POST | `/api/defensas` | CU-07 Registrar defensa (universidad del catálogo; `advertencias` si el tribunal está inactivo, RF-26, o llegó al tope del mes, RF-34) | Directorio | Chain of Responsibility |
-| PUT | `/api/defensas/{id}` | CU-07 Corregir defensa (RF-08; 409 si está pagada y se cambia el tribunal) | Directorio | Chain of Responsibility |
+| POST | `/api/defensas` | CU-07 Registrar defensa (universidad del catálogo; 409 si el oficio se repite; `advertencias` si el tribunal está inactivo, tiene deuda de aportes u observación, RF-26, o llegó al tope del mes, RF-34; no bloquea) | Directorio | Chain of Responsibility |
+| PUT | `/api/defensas/{id}` | CU-07 Corregir defensa (RF-08; 409 si el oficio es de otra defensa o si está pagada y se cambia el tribunal) | Directorio | Chain of Responsibility |
 | POST | `/api/defensas/{id}/pago` | CU-07 Pagar defensa con un recibo (RF-10; 404 si no existe, 409 si ya está pagada; queda en la bitácora) | Directorio | |
 | GET | `/api/avisos` | Avisos, incluidos los vencidos (RF-22) | Directorio | |
 | GET | `/api/avisos/vigentes` | Avisos que vencen hoy o después (RF-22) | Con sesión | |

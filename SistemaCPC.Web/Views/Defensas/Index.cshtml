@@ -89,10 +89,23 @@
                 <option value="">Elija un tribunal habilitado</option>
                 @foreach (var t in Model.Tribunales)
                 {
-                    <option value="@t.Registro">@t.Registro - @t.Nombre@(t.Estado == "Inactivo" ? $" (inactivo, debe {Formato.Bs(t.Deuda)})" : "")</option>
+                    var marca = t.Estado == "Inactivo" ? $" (inactivo, debe {Formato.Bs(t.Deuda)})"
+                        : t.Deuda > 0 ? $" (debe {Formato.Bs(t.Deuda)})" : "";
+                    var aviso = t.Estado == "Inactivo"
+                        ? $"El tribunal tiene una deuda de {Formato.Bs(t.Deuda)} ({t.MesesAdeudados} meses): está inactivo y no es nominable."
+                        : t.Deuda > 0 ? $"El tribunal tiene una deuda de {Formato.Bs(t.Deuda)} ({t.MesesAdeudados} {(t.MesesAdeudados == 1 ? "mes" : "meses")})." : "";
+                    if (!string.IsNullOrWhiteSpace(t.ObservacionTribunal))
+                    {
+                        marca += " (con observación)";
+                        aviso = (aviso + " Observación del tribunal: " + t.ObservacionTribunal.Trim()).Trim();
+                    }
+                    <option value="@t.Registro" data-aviso="@aviso">@t.Registro - @t.Nombre@marca</option>
                 }
             </select>
-            <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo o llegó al tope del mes, se registra igual con un aviso.</div>
+            <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo, tiene deuda u observación, o llegó al tope del mes, se registra igual con un aviso.</div>
+        </div>
+        <div class="col-12" id="aviso-tribunal" hidden>
+            <div class="alert alert-warning mb-0" role="status"></div>
         </div>
         <div class="col-12" id="aviso-tope" hidden>
             <div class="alert alert-warning mb-0" role="status"></div>
@@ -161,6 +174,7 @@
         const campoUniversidad = document.getElementById("f-universidad");
         const campoDireccion = document.getElementById("f-direccion");
         const avisoTope = document.getElementById("aviso-tope");
+        const avisoTribunal = document.getElementById("aviso-tribunal");
 
         function revisarTope() {
             const mes = campoFecha.value.slice(0, 7);
@@ -168,10 +182,17 @@
             const cantidad = defensasDelMes.filter(d => d.tribunal === campoTribunal.value && d.mes === mes && d.id !== id).length;
             avisoTope.hidden = !(tope > 0 && campoTribunal.value && cantidad >= tope);
             avisoTope.firstElementChild.textContent =
-                `Este tribunal ya tiene ${cantidad} defensas en ${mes.slice(5)}/${mes.slice(0, 4)} y el tope es ${tope}: se puede registrar, pero conviene nominar a otro.`;
+                `Este tribunal ya tiene ${cantidad} ${cantidad === 1 ? "defensa" : "defensas"} en ${mes.slice(5)}/${mes.slice(0, 4)} y el tope es ${tope}: se puede registrar, pero conviene nominar a otro.`;
+        }
+
+        function revisarTribunal() {
+            const aviso = campoTribunal.selectedOptions[0]?.dataset.aviso || "";
+            avisoTribunal.hidden = !aviso;
+            avisoTribunal.firstElementChild.textContent = aviso;
         }
 
         campoTribunal.addEventListener("change", revisarTope);
+        campoTribunal.addEventListener("change", revisarTribunal);
         campoFecha.addEventListener("change", revisarTope);
         campoUniversidad.addEventListener("change", () => {
             const direccion = campoUniversidad.selectedOptions[0]?.dataset.direccion;
@@ -182,6 +203,7 @@
         document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
             document.getElementById("datos-ampliados").open = Boolean(fila.dataset.estudiante || fila.dataset.oficiouniv || fila.dataset.carrera);
             revisarTope();
+            revisarTribunal();
         }));
         document.querySelector("[data-limpiar]").addEventListener("click", () => {
             campoFecha.value = "@hoy";

@@ -61,9 +61,10 @@ public class DefensasController : ControllerBase
     }
 
     [HttpPost]
-    [EndpointSummary("CU-07: registrar una defensa (la valida una cadena: catálogos, oficio único y tribunal habilitado; avisa si el tribunal está inactivo, RF-26, o llegó al tope del mes, RF-34)")]
+    [EndpointSummary("CU-07: registrar una defensa (la valida una cadena: catálogos, oficio único y tribunal habilitado; 409 si el oficio se repite; avisa si el tribunal está inactivo, tiene deuda u observación, RF-26, o llegó al tope del mes, RF-34)")]
     [ProducesResponseType<DefensaGuardadaRespuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<DefensaGuardadaRespuesta>> Registrar(SolicitudDefensa solicitud)
     {
         solicitud.NumeroOficio = solicitud.NumeroOficio.Trim();
@@ -71,7 +72,7 @@ public class DefensasController : ControllerBase
 
         if (error != null)
         {
-            return BadRequest(new ErrorRespuesta(error));
+            return error.EsConflicto ? Conflict(new ErrorRespuesta(error.Mensaje)) : BadRequest(new ErrorRespuesta(error.Mensaje));
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
@@ -85,7 +86,7 @@ public class DefensasController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [EndpointSummary("CU-07, RF-08: corregir una defensa (misma cadena que el alta; si ya está pagada no se cambia el tribunal)")]
+    [EndpointSummary("CU-07, RF-08: corregir una defensa (misma cadena que el alta, 409 si el oficio se repite; si ya está pagada no se cambia el tribunal)")]
     [ProducesResponseType<DefensaGuardadaRespuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status404NotFound)]
@@ -109,7 +110,7 @@ public class DefensasController : ControllerBase
 
         if (error != null)
         {
-            return BadRequest(new ErrorRespuesta(error));
+            return error.EsConflicto ? Conflict(new ErrorRespuesta(error.Mensaje)) : BadRequest(new ErrorRespuesta(error.Mensaje));
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
@@ -167,7 +168,7 @@ public class DefensasController : ControllerBase
             recibo.Monto, tribunal.Registro + " - " + tribunal.Nombre, saldoAnterior, saldoNuevo));
     }
 
-    private Task<string?> Validar(SolicitudDefensa solicitud, int? defensaQueSeCorrige)
+    private Task<ErrorDefensa?> Validar(SolicitudDefensa solicitud, int? defensaQueSeCorrige)
     {
         var cadena = new ValidadorCatalogos(_context);
         cadena.Siguiente(new ValidadorOficioUnico(_context, defensaQueSeCorrige))
@@ -195,6 +196,15 @@ public class DefensasController : ControllerBase
         if (resumen.Estado == EstadoAfiliado.Inactivo)
         {
             advertencias.Add($"El tribunal tiene una deuda de Bs {resumen.Deuda:0.##} ({resumen.MesesAdeudados} meses): está inactivo y no es nominable.");
+        }
+        else if (resumen.Deuda > 0)
+        {
+            advertencias.Add($"El tribunal tiene una deuda de Bs {resumen.Deuda:0.##} ({resumen.MesesAdeudados} {(resumen.MesesAdeudados == 1 ? "mes" : "meses")}).");
+        }
+
+        if (!string.IsNullOrWhiteSpace(tribunal.ObservacionTribunal))
+        {
+            advertencias.Add($"Observación del tribunal: {tribunal.ObservacionTribunal.Trim()}");
         }
 
         var tope = await new AvisoTopeMensual(_context, _parametros, defensaQueSeCorrige).Revisar(solicitud);

@@ -83,7 +83,7 @@ public class ReporteDefensas : ConstructorReporte
         foreach (var d in defensas)
         {
             Reporte.Filas.Add(new() { d.NumeroOficio, $"{d.Afiliado!.Registro} - {d.Afiliado.Nombre}", d.Universidad!.Nombre,
-                d.Fecha.ToString("dd/MM/yyyy"), d.Estado.ToString() });
+                d.Fecha.ToString("dd/MM/yyyy"), Texto(d.Estado) });
         }
 
         _tribunales = defensas.Select(d => d.AfiliadoId).Distinct().Count();
@@ -95,18 +95,23 @@ public class ReporteDefensas : ConstructorReporte
             {
                 Nombre = g.Key,
                 Filas = g.ToList(),
-                Subtotales = new() { ["Defensas"] = g.Count(), ["Por pagar"] = g.Count(f => f[4] == nameof(EstadoDefensa.PorPagar)) }
+                Subtotales = new() { ["Defensas"] = g.Count(), ["Por pagar"] = g.Count(f => f[4] == PorPagar) }
             })
             .OrderByDescending(g => g.Filas.Count)
+            .ThenBy(g => int.TryParse(g.Nombre.Split(" - ")[0], out var numero) ? numero : int.MaxValue)
             .ThenBy(g => g.Nombre)
             .ToList();
     }
+
+    private static string Texto(EstadoDefensa estado) => estado == EstadoDefensa.PorPagar ? PorPagar : estado.ToString();
+
+    private const string PorPagar = "Por pagar";
 
     public override void AgregarTotales()
     {
         Reporte.Totales["Defensas"] = Reporte.Filas.Count;
         Reporte.Totales["Tribunales distintos"] = _tribunales;
-        Reporte.Totales["Por pagar"] = Reporte.Filas.Count(f => f[4] == nameof(EstadoDefensa.PorPagar));
+        Reporte.Totales["Por pagar"] = Reporte.Filas.Count(f => f[4] == PorPagar);
     }
 }
 
