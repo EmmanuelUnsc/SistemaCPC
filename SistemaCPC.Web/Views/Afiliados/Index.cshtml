@@ -8,6 +8,8 @@
     var desde = (int)(ViewData["Desde"] ?? 0);
     var primera = Math.Max(1, Math.Min(pagina - 2, paginas - 4));
     var ultima = Math.Min(paginas, primera + 4);
+    var ficha = ViewData["Ficha"] as AfiliadoDatos;
+    var seleccionado = ViewData["Registro"] as string;
 }
 
 <div class="cpc-encabezado">
@@ -16,6 +18,40 @@
         <p>Elija un afiliado de la lista para editarlo o darlo de baja.</p>
     </div>
 </div>
+
+<form asp-action="Index" method="get" class="cpc-panel row g-2 mx-0 align-items-end" role="search">
+    <div class="col-sm-8 col-md-5 col-lg-4">
+        <label class="form-label" for="buscar">Buscar por número de registro</label>
+        <input class="form-control" id="buscar" name="buscar" value="@ViewData["Buscado"]" required />
+    </div>
+    <div class="col-sm-4 col-md-3 col-lg-2">
+        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+    </div>
+</form>
+
+@if (ViewData["NoEncontrado"] != null)
+{
+    <div class="alert alert-warning" role="status">@ViewData["NoEncontrado"]</div>
+}
+
+@if (ficha != null)
+{
+    <section aria-label="Ficha resumida del afiliado">
+        <dl class="cpc-ficha">
+            <div><dt>Afiliado</dt><dd>@ficha.Nombre (@ficha.Registro)</dd></div>
+            <div><dt>Estado</dt><dd><span class="badge @Formato.ColorEstado(ficha.Estado)">@ficha.Estado</span></dd></div>
+            @if (ficha.Deuda < 0)
+            {
+                <div><dt>Saldo a favor</dt><dd class="cpc-positivo">@Formato.Bs(-ficha.Deuda)</dd></div>
+            }
+            else
+            {
+                <div><dt>Deuda</dt><dd>@Formato.Bs(ficha.Deuda) (@ficha.MesesAdeudados meses)</dd></div>
+            }
+            <div><dt>Tribunal</dt><dd>@(ficha.EsTribunal && ficha.FechaBaja == null ? "Habilitado" : "No habilitado")@(ficha.EsTribunal && ficha.Estado == "Inactivo" ? " (inactivo: no es nominable)" : "")</dd></div>
+        </dl>
+    </section>
+}
 
 @if (ViewData["Error"] != null)
 {
@@ -33,7 +69,12 @@
                 {
                     <tr data-modo="editar" data-registro="@a.Registro" data-original="@a.Registro" data-nombre="@a.Nombre" data-carnet="@a.Carnet"
                         data-afiliacion="@Iso(a.FechaAfiliacion)" data-cobro="@Iso(a.FechaInicioCobro)"
-                        data-tribunal="@(a.EsTribunal ? "true" : "false")" data-baja="@a.MotivoBaja" data-fechabaja="@Iso(a.FechaBaja)">
+                        data-tribunal="@(a.EsTribunal ? "true" : "false")" data-baja="@a.MotivoBaja" data-fechabaja="@Iso(a.FechaBaja)"
+                        data-genero="@a.Genero" data-telefono="@a.Telefono" data-nacimiento="@Iso(a.FechaNacimiento)" data-correo="@a.Correo"
+                        data-profesion="@a.Profesion" data-egreso="@a.UniversidadEgreso" data-titulos="@a.Titulos" data-grado="@a.Grado"
+                        data-documentacion="@a.Documentacion" data-tcarrera="@a.TribunalCarrera" data-tuniversidad="@a.TribunalUniversidad"
+                        data-taller="@(a.TallerAprobado ? "true" : "false")" data-observacion="@a.ObservacionTribunal"
+                        data-buscado="@(a.Registro == seleccionado ? "true" : null)">
                         <td>
                             @if (a.TieneFoto)
                             {
@@ -126,6 +167,75 @@
             <label class="form-label" for="f-foto">Foto (JPG o PNG, hasta 2 MB)</label>
             <input type="file" class="form-control" id="f-foto" name="foto" accept="image/jpeg,image/png" />
         </div>
+        <details class="col-12 cpc-plegable">
+            <summary>Datos personales y académicos</summary>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-genero">Género</label>
+                    <select class="form-select" id="f-genero" name="genero"><option value="">Sin dato</option><option>Femenino</option><option>Masculino</option></select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-nacimiento">Fecha de nacimiento</label>
+                    <input type="date" class="form-control" id="f-nacimiento" name="fechaNacimiento" max="@hoy" />
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-telefono">Teléfono</label>
+                    <input type="tel" class="form-control" id="f-telefono" name="telefono" maxlength="30" />
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-correo">Correo</label>
+                    <input type="email" class="form-control" id="f-correo" name="correo" maxlength="120" />
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="f-profesion">Profesión</label>
+                    <input class="form-control" id="f-profesion" name="profesion" maxlength="100" />
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="f-egreso">Universidad de egreso</label>
+                    <input class="form-control" id="f-egreso" name="universidadEgreso" maxlength="80" />
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="f-grado">Grado académico</label>
+                    <input class="form-control" id="f-grado" name="grado" maxlength="30" list="grados" />
+                    <datalist id="grados"><option>Lic.</option><option>MSc.</option><option>PhD.</option></datalist>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="f-documentacion">Documentación</label>
+                    <input class="form-control" id="f-documentacion" name="documentacion" maxlength="100" list="documentaciones" />
+                    <datalist id="documentaciones"><option>Completa</option><option>Incompleta</option><option>No tiene</option></datalist>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="f-titulos">Títulos (académico y en provisión nacional)</label>
+                    <input class="form-control" id="f-titulos" name="titulos" maxlength="200" />
+                </div>
+            </div>
+        </details>
+        <details class="col-12 cpc-plegable">
+            <summary>Datos como tribunal</summary>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="f-tcarrera">Carrera</label>
+                    <input class="form-control" id="f-tcarrera" name="tribunalCarrera" maxlength="100" />
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <label class="form-label" for="f-tuniversidad">Universidad</label>
+                    <input class="form-control" id="f-tuniversidad" name="tribunalUniversidad" maxlength="80" />
+                </div>
+                <div class="col-sm-6 col-lg-4">
+                    <span class="form-label d-block" aria-hidden="true">&nbsp;</span>
+                    <div class="cpc-check">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="f-taller" name="tallerAprobado" value="true" />
+                            <label class="form-check-label" for="f-taller">Aprobó el taller para tribunales</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="f-observacion">Observación</label>
+                    <input class="form-control" id="f-observacion" name="observacionTribunal" maxlength="300" />
+                </div>
+            </div>
+        </details>
         <div class="col-12">
             <button type="submit" class="btn btn-primary">Guardar</button>
         </div>
@@ -149,3 +259,10 @@
         </div>
     </form>
 </section>
+
+@section Scripts {
+    <script>
+        const buscado = document.querySelector("tr[data-buscado]");
+        buscado?.click();
+    </script>
+}

@@ -130,6 +130,30 @@
                 }
             </div>
         </div>
+        <section class="cpc-panel" id="datos-adicionales-pago">
+            <h2 class="h6">Datos adicionales del recibo</h2>
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="f-detalle">Detalle</label>
+                    <input class="form-control" id="f-detalle" name="detalle" maxlength="200" placeholder="Por ejemplo: Pago de enero a junio de 2026" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="f-universidad-pago">Universidad</label>
+                    <input class="form-control" id="f-universidad-pago" name="universidad" maxlength="80" />
+                </div>
+            </div>
+            @foreach (var pago in Model.Pagos)
+            {
+                <input type="hidden" data-pago-recibo="@pago.NumeroRecibo" data-detalle="@pago.Detalle" data-universidad="@pago.Universidad" />
+            }
+            <script>
+                document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
+                    const datos = [...document.querySelectorAll("[data-pago-recibo]")].find(d => d.dataset.pagoRecibo === fila.dataset.recibo);
+                    document.getElementById("f-detalle").value = datos?.dataset.detalle ?? "";
+                    document.getElementById("f-universidad-pago").value = datos?.dataset.universidad ?? "";
+                }));
+            </script>
+        </section>
     </form>
 }
 

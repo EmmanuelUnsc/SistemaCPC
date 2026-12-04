@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Registrar defensa";
     var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
+    var delMes = Model.Defensas.Select(d => new { id = d.Id, tribunal = d.RegistroTribunal, mes = d.Fecha.ToString("yyyy-MM") });
 }
 
 <ul class="nav nav-pills mb-3">
@@ -30,13 +31,17 @@
     {
         <div class="table-responsive cpc-desliza">
             <table class="table table-sm seleccionable align-middle">
-                <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Tribunal</th><th>Estado</th></tr></thead>
+                <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Estudiante</th><th>Tribunal</th><th>Estado</th></tr></thead>
                 <tbody>
                     @foreach (var d in Model.Defensas)
                     {
-                        <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-universidad="@d.Universidad" data-carta="@d.Carta"
-                            data-fecha="@d.Fecha.ToString("yyyy-MM-dd")" data-tribunal="@d.RegistroTribunal">
-                            <td class="text-nowrap">@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td>
+                        <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-universidad="@d.UniversidadId" data-carta="@d.Carta"
+                            data-fecha="@d.Fecha.ToString("yyyy-MM-dd")" data-tribunal="@d.RegistroTribunal"
+                            data-oficiouniv="@d.OficioUniversidad" data-recepcion="@d.FechaRecepcion?.ToString("yyyy-MM-dd")"
+                            data-estudiante="@d.Estudiante" data-carrera="@d.CarreraId" data-modalidad="@d.ModalidadId"
+                            data-hora="@d.Hora?.ToString("HH:mm")" data-direccion="@d.Direccion" data-aula="@d.Aula">
+                            <td class="text-nowrap">@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td>
+                            <td>@d.Estudiante</td><td>@d.Tribunal</td>
                             <td><span class="badge @(d.Estado == "Pagada" ? "text-bg-success" : "text-bg-warning")">@(d.Estado == "PorPagar" ? "Por pagar" : d.Estado)</span></td>
                         </tr>
                     }
@@ -61,7 +66,14 @@
         </div>
         <div class="col-sm-6 col-lg-5">
             <label class="form-label" for="f-universidad">Universidad</label>
-            <input class="form-control" id="f-universidad" name="universidad" maxlength="80" required />
+            <select class="form-select" id="f-universidad" name="universidadId" required>
+                <option value="">Elija una universidad</option>
+                @foreach (var u in Model.Universidades)
+                {
+                    <option value="@u.Id" data-direccion="@u.Direccion">@u.Nombre</option>
+                }
+            </select>
+            <div class="form-text">Si no está en la lista, agréguela en <a asp-controller="Catalogos" asp-action="Index">Catálogos</a>.</div>
         </div>
         <div class="col-sm-6 col-lg-4">
             <label class="form-label" for="f-carta">Carta</label>
@@ -80,10 +92,100 @@
                     <option value="@t.Registro">@t.Registro - @t.Nombre@(t.Estado == "Inactivo" ? $" (inactivo, debe {Formato.Bs(t.Deuda)})" : "")</option>
                 }
             </select>
-            <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo, se registra igual con un aviso.</div>
+            <div class="form-text">Solo los afiliados habilitados como tribunal y sin baja. Si el tribunal está inactivo o llegó al tope del mes, se registra igual con un aviso.</div>
         </div>
+        <div class="col-12" id="aviso-tope" hidden>
+            <div class="alert alert-warning mb-0" role="status"></div>
+        </div>
+        <details class="col-12 cpc-plegable" id="datos-ampliados">
+            <summary>Datos del oficio de la universidad (estudiante, carrera, modalidad, hora y lugar)</summary>
+            <div class="row g-3">
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-oficiouniv">Oficio de la universidad</label>
+                    <input class="form-control" id="f-oficiouniv" name="oficioUniversidad" maxlength="60" />
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="f-recepcion">Recibido el</label>
+                    <input type="date" class="form-control" id="f-recepcion" name="fechaRecepcion" />
+                </div>
+                <div class="col-lg-6">
+                    <label class="form-label" for="f-estudiante">Estudiante</label>
+                    <input class="form-control" id="f-estudiante" name="estudiante" maxlength="150" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="f-carrera">Carrera</label>
+                    <select class="form-select" id="f-carrera" name="carreraId">
+                        <option value="">Sin dato</option>
+                        @foreach (var c in Model.Carreras)
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="f-modalidad">Modalidad de graduación</label>
+                    <select class="form-select" id="f-modalidad" name="modalidadId">
+                        <option value="">Sin dato</option>
+                        @foreach (var m in Model.Modalidades)
+                        {
+                            <option value="@m.Id">@m.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-4 col-lg-2">
+                    <label class="form-label" for="f-hora">Hora</label>
+                    <input type="time" class="form-control" id="f-hora" name="hora" />
+                </div>
+                <div class="col-sm-8 col-lg-7">
+                    <label class="form-label" for="f-direccion">Dirección</label>
+                    <input class="form-control" id="f-direccion" name="direccion" maxlength="200" />
+                </div>
+                <div class="col-lg-3">
+                    <label class="form-label" for="f-aula">Aula o salón</label>
+                    <input class="form-control" id="f-aula" name="aula" maxlength="60" />
+                </div>
+            </div>
+        </details>
         <div class="col-12">
             <button type="submit" class="btn btn-primary">Guardar</button>
         </div>
     </form>
 </section>
+
+@section Scripts {
+    <script>
+        const defensasDelMes = @Json.Serialize(delMes);
+        const tope = @Model.TopeDefensasMes;
+        const campoTribunal = document.getElementById("f-tribunal");
+        const campoFecha = document.getElementById("f-fecha");
+        const campoUniversidad = document.getElementById("f-universidad");
+        const campoDireccion = document.getElementById("f-direccion");
+        const avisoTope = document.getElementById("aviso-tope");
+
+        function revisarTope() {
+            const mes = campoFecha.value.slice(0, 7);
+            const id = Number(document.getElementById("f-id").value) || 0;
+            const cantidad = defensasDelMes.filter(d => d.tribunal === campoTribunal.value && d.mes === mes && d.id !== id).length;
+            avisoTope.hidden = !(tope > 0 && campoTribunal.value && cantidad >= tope);
+            avisoTope.firstElementChild.textContent =
+                `Este tribunal ya tiene ${cantidad} defensas en ${mes.slice(5)}/${mes.slice(0, 4)} y el tope es ${tope}: se puede registrar, pero conviene nominar a otro.`;
+        }
+
+        campoTribunal.addEventListener("change", revisarTope);
+        campoFecha.addEventListener("change", revisarTope);
+        campoUniversidad.addEventListener("change", () => {
+            const direccion = campoUniversidad.selectedOptions[0]?.dataset.direccion;
+            if (direccion && !campoDireccion.value) {
+                campoDireccion.value = direccion;
+            }
+        });
+        document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
+            document.getElementById("datos-ampliados").open = Boolean(fila.dataset.estudiante || fila.dataset.oficiouniv || fila.dataset.carrera);
+            revisarTope();
+        }));
+        document.querySelector("[data-limpiar]").addEventListener("click", () => {
+            campoFecha.value = "@hoy";
+            revisarTope();
+        });
+    </script>
+}

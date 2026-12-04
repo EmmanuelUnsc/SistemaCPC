@@ -36,10 +36,11 @@ public class PagosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Registrar(string registro, string numeroRecibo, DateOnly? fecha, int mesesCubiertos)
+    public async Task<IActionResult> Registrar(string registro, string numeroRecibo, DateOnly? fecha, int mesesCubiertos,
+        string? detalle, string? universidad)
     {
         var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Post, "api/pagos/oficina",
-            new { registro, numeroRecibo, fecha, mesesCubiertos });
+            new { registro, numeroRecibo, fecha, mesesCubiertos, detalle, universidad });
 
         Avisar(pago.Error, pago.Correcta ? $"Pago {pago.Datos!.NumeroRecibo} registrado por {Formato.Bs(pago.Datos.Monto)}." : null);
         return RedirectToAction(nameof(Index), new { registro });
@@ -47,10 +48,11 @@ public class PagosController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Corregir(string registro, string numeroRecibo, int mesesCubiertos, string? motivo)
+    public async Task<IActionResult> Corregir(string registro, string numeroRecibo, int mesesCubiertos, string? motivo,
+        string? detalle, string? universidad)
     {
         var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Put, $"api/pagos/{Uri.EscapeDataString(numeroRecibo)}",
-            new { mesesCubiertos, motivo = motivo ?? string.Empty });
+            new { mesesCubiertos, motivo = motivo ?? string.Empty, detalle, universidad });
 
         Avisar(pago.Error, pago.Correcta
             ? $"Pago {numeroRecibo} corregido: {pago.Datos!.MesesCubiertos} meses por {Formato.Bs(pago.Datos.Monto)}; la corrección quedó en la bitácora."

@@ -21,7 +21,7 @@
 {
     <section class="cpc-panel">
         <div class="cpc-panel-cabecera">
-            <p class="mb-0">Una fila por afiliado con su estado, su deuda y los meses adeudados.</p>
+            <p class="mb-0">Una fila por afiliado con su contacto, su profesión, su estado, su deuda y los meses adeudados.</p>
             <a class="btn btn-outline-secondary" asp-action="Excel" asp-route-tipo="matriz">Descargar Excel</a>
         </div>
 
@@ -32,9 +32,9 @@
                     @foreach (var f in reporte.Filas)
                     {
                         <tr>
-                            <td>@f[0]</td><td class="fw-semibold">@f[1]</td><td>@f[2]</td>
-                            <td><span class="badge @Formato.ColorEstado(f[3])">@f[3]</span></td>
-                            <td class="text-nowrap">@Formato.Bs(Formato.Numero(f[4]))</td><td>@f[5]</td>
+                            <td>@f[0]</td><td class="fw-semibold">@f[1]</td><td>@f[2]</td><td>@f[3]</td><td>@f[4]</td>
+                            <td><span class="badge @Formato.ColorEstado(f[5])">@f[5]</span></td>
+                            <td class="text-nowrap">@Formato.Bs(Formato.Numero(f[6]))</td><td>@f[7]</td>
                         </tr>
                     }
                 </tbody>

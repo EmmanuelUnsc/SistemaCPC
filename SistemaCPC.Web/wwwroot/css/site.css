@@ -693,6 +693,23 @@ main h2.h6 {
   color: var(--cpc-peligro) !important;
 }
 
+.cpc-plegable {
+  border: 1px solid var(--cpc-borde);
+  border-radius: var(--cpc-radio);
+  background-color: var(--cpc-superficie-2);
+  padding: var(--cpc-esp-3) var(--cpc-esp-4);
+}
+
+.cpc-plegable > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--cpc-tinta);
+}
+
+.cpc-plegable[open] > summary {
+  margin-bottom: var(--cpc-esp-3);
+}
+
 .table-responsive {
   border: 1px solid var(--cpc-borde);
   border-radius: var(--cpc-radio);

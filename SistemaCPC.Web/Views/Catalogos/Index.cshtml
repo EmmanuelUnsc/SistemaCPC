@@ -1,0 +1,100 @@
+@model PantallaCatalogos
+@{
+    ViewData["Title"] = "Catálogos";
+    var esUniversidad = Model.Tipo == "universidades";
+    var singular = Model.Tipo switch { "universidades" => "universidad", "carreras" => "carrera", _ => "modalidad" };
+    string Activa(string tipo) => Model.Tipo == tipo ? "nav-link active" : "nav-link";
+}
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="@Activa("universidades")" aria-current="@(Model.Tipo == "universidades" ? "page" : null)" asp-action="Index" asp-route-tipo="universidades">Universidades</a></li>
+    <li class="nav-item"><a class="@Activa("carreras")" aria-current="@(Model.Tipo == "carreras" ? "page" : null)" asp-action="Index" asp-route-tipo="carreras">Carreras</a></li>
+    <li class="nav-item"><a class="@Activa("modalidades")" aria-current="@(Model.Tipo == "modalidades" ? "page" : null)" asp-action="Index" asp-route-tipo="modalidades">Modalidades de graduación</a></li>
+</ul>
+
+<div class="cpc-encabezado">
+    <div>
+        <h1>Catálogos</h1>
+        <p>Universidades, carreras y modalidades que se eligen al registrar una defensa.</p>
+    </div>
+</div>
+
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
+}
+
+<section class="cpc-panel">
+    @if (esUniversidad ? Model.Universidades.Count == 0 : Model.Elementos.Count == 0)
+    {
+        <div class="cpc-vacio"><strong>Catálogo vacío</strong><span>Todavía no hay datos en este catálogo.</span></div>
+    }
+    else if (esUniversidad)
+    {
+        <div class="table-responsive cpc-desliza">
+            <table class="table table-sm seleccionable align-middle">
+                <thead><tr><th>Universidad</th><th>Dirección</th><th>Autoridad</th><th>Cargo</th><th class="cpc-num">Defensas</th></tr></thead>
+                <tbody>
+                    @foreach (var u in Model.Universidades)
+                    {
+                        <tr data-id="@u.Id" data-nombre="@u.Nombre" data-direccion="@u.Direccion" data-autoridad="@u.Autoridad" data-cargo="@u.Cargo">
+                            <td class="fw-semibold">@u.Nombre</td><td>@u.Direccion</td><td>@u.Autoridad</td><td>@u.Cargo</td><td class="cpc-num">@u.Defensas</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive cpc-desliza">
+            <table class="table table-sm seleccionable align-middle">
+                <thead><tr><th>Nombre</th><th class="cpc-num">Defensas</th></tr></thead>
+                <tbody>
+                    @foreach (var e in Model.Elementos)
+                    {
+                        <tr data-id="@e.Id" data-nombre="@e.Nombre">
+                            <td class="fw-semibold">@e.Nombre</td><td class="cpc-num">@e.Defensas</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <p class="cpc-ayuda">Elija una fila para corregirla o quitarla. Lo que ya usa alguna defensa no se puede quitar.</p>
+</section>
+
+<section class="cpc-panel">
+    <div class="cpc-panel-cabecera">
+        <h2 class="h5">Datos de la @singular</h2>
+        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nueva @singular</button>
+    </div>
+
+    <form asp-action="Guardar" method="post" class="row g-3">
+        <input type="hidden" name="tipo" value="@Model.Tipo" />
+        <input type="hidden" id="f-id" name="id" />
+        <div class="@(esUniversidad ? "col-md-4" : "col-md-8")">
+            <label class="form-label" for="f-nombre">Nombre</label>
+            <input class="form-control" id="f-nombre" name="nombre" maxlength="@(esUniversidad ? 80 : 100)" required />
+        </div>
+        @if (esUniversidad)
+        {
+            <div class="col-md-8">
+                <label class="form-label" for="f-direccion">Dirección</label>
+                <input class="form-control" id="f-direccion" name="direccion" maxlength="200" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-autoridad">Autoridad a quien se dirige la carta</label>
+                <input class="form-control" id="f-autoridad" name="autoridad" maxlength="120" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="f-cargo">Cargo de la autoridad</label>
+                <input class="form-control" id="f-cargo" name="cargo" maxlength="120" />
+            </div>
+        }
+        <div class="col-12 cpc-acciones">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="submit" class="btn btn-outline-danger" asp-action="Quitar" formnovalidate>Quitar</button>
+        </div>
+    </form>
+</section>

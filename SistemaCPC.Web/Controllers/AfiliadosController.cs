@@ -17,10 +17,21 @@ public class AfiliadosController : Controller
 
     private const int PorPagina = 20;
 
-    public async Task<IActionResult> Index(int pagina = 1, string? registro = null)
+    public async Task<IActionResult> Index(int pagina = 1, string? registro = null, string? buscar = null)
     {
+        if (!string.IsNullOrWhiteSpace(buscar))
+        {
+            buscar = buscar.Trim();
+            var encontrado = await _api.Obtener<AfiliadoDatos>($"api/afiliados/{Uri.EscapeDataString(buscar)}");
+            ViewData["Buscado"] = buscar;
+            ViewData["Ficha"] = encontrado.Datos;
+            ViewData["NoEncontrado"] = encontrado.Correcta ? null : $"No existe un afiliado con el registro «{buscar}».";
+            registro = encontrado.Correcta ? encontrado.Datos!.Registro : registro;
+        }
+
         var afiliados = await _api.Obtener<List<AfiliadoDatos>>("api/afiliados");
         ViewData["Error"] = afiliados.Error;
+        ViewData["Registro"] = registro;
         var todos = afiliados.Datos ?? new();
 
         var posicion = string.IsNullOrEmpty(registro) ? -1 : todos.FindIndex(a => a.Registro == registro);
@@ -55,7 +66,20 @@ public class AfiliadosController : Controller
             formulario.FechaAfiliacion,
             formulario.FechaInicioCobro,
             formulario.EsTribunal,
-            formulario.Contrasena
+            formulario.Contrasena,
+            formulario.Genero,
+            formulario.Telefono,
+            formulario.FechaNacimiento,
+            formulario.Correo,
+            formulario.Profesion,
+            formulario.UniversidadEgreso,
+            formulario.Titulos,
+            formulario.Grado,
+            formulario.Documentacion,
+            formulario.TribunalCarrera,
+            formulario.TribunalUniversidad,
+            formulario.TallerAprobado,
+            formulario.ObservacionTribunal
         };
 
         var guardado = editar

@@ -19,33 +19,57 @@ public class DefensasController : Controller
     {
         var defensas = await _api.Obtener<List<DefensaDatos>>("api/defensas");
         var afiliados = await _api.Obtener<List<AfiliadoDatos>>("api/afiliados");
-        ViewData["Error"] = defensas.Error ?? afiliados.Error;
+        var universidades = await _api.Obtener<List<UniversidadDatos>>("api/catalogos/universidades");
+        var carreras = await _api.Obtener<List<CatalogoDatos>>("api/catalogos/carreras");
+        var modalidades = await _api.Obtener<List<CatalogoDatos>>("api/catalogos/modalidades");
+        var parametros = await _api.Obtener<ParametrosDatos>("api/parametros");
+        ViewData["Error"] = defensas.Error ?? afiliados.Error ?? universidades.Error ?? carreras.Error ?? modalidades.Error
+                            ?? parametros.Error;
 
         return View(new PantallaDefensas
         {
             Defensas = defensas.Datos ?? new(),
-            Tribunales = (afiliados.Datos ?? new()).Where(a => a.EsTribunal && a.FechaBaja == null).ToList()
+            Tribunales = (afiliados.Datos ?? new()).Where(a => a.EsTribunal && a.FechaBaja == null).ToList(),
+            Universidades = universidades.Datos ?? new(),
+            Carreras = carreras.Datos ?? new(),
+            Modalidades = modalidades.Datos ?? new(),
+            TopeDefensasMes = parametros.Datos?.TopeDefensasMes ?? 0
         });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Guardar(int? id, string? numeroOficio, string? universidad, string? carta,
-        DateOnly? fecha, string? registroTribunal)
+    public async Task<IActionResult> Guardar(FormularioDefensa formulario)
     {
-        if (fecha == null)
+        var id = formulario.Id;
+
+        if (formulario.Fecha == null)
         {
             TempData["Error"] = "La fecha de la defensa es obligatoria.";
             return RedirectToAction(nameof(Index));
         }
 
+        if (formulario.UniversidadId == null)
+        {
+            TempData["Error"] = "Elija la universidad de la defensa.";
+            return RedirectToAction(nameof(Index));
+        }
+
         var datos = new
         {
-            numeroOficio = (numeroOficio ?? string.Empty).Trim(),
-            universidad = (universidad ?? string.Empty).Trim(),
-            carta = (carta ?? string.Empty).Trim(),
-            fecha,
-            registroTribunal = registroTribunal ?? string.Empty
+            numeroOficio = (formulario.NumeroOficio ?? string.Empty).Trim(),
+            formulario.UniversidadId,
+            carta = (formulario.Carta ?? string.Empty).Trim(),
+            formulario.Fecha,
+            registroTribunal = formulario.RegistroTribunal ?? string.Empty,
+            formulario.OficioUniversidad,
+            formulario.FechaRecepcion,
+            formulario.Estudiante,
+            formulario.CarreraId,
+            formulario.ModalidadId,
+            formulario.Hora,
+            formulario.Direccion,
+            formulario.Aula
         };
 
         var guardada = id is > 0
