@@ -16,7 +16,7 @@ y los reportes del directorio.
 |---|---|
 | Gorostiaga Gonzales Diego Emmanuel | [EmmanuelUnsc](https://github.com/EmmanuelUnsc) |
 | Colautti Rodriguez Nicolas | [Niko1099](https://github.com/Niko1099) |
-| Yabeta Arias Alejandro | [alejandroyabetar](https://github.com/alejandroyabetar) |
+| Yabeta Arias Alejandro | [aleyabeta](https://github.com/aleyabeta) |
 
 ## Estructura
 
@@ -172,14 +172,15 @@ Un afiliado solo puede ver su propia información (RF-02).
 |---|---|---|---|---|
 | POST | `/api/auth/login` | CU-01 Iniciar sesión (devuelve el token) | Todos | |
 | POST | `/api/auth/renovar` | Renovar el token antes de que venza | Con sesión | |
+| PUT | `/api/auth/contrasena` | CU-01 Cambiar la contraseña (actual, nueva de 6 o más caracteres y confirmación) | Con sesión | |
 | GET | `/api/parametros` | Parámetros de los cálculos | Con sesión | Singleton |
 | PUT | `/api/parametros` | Cambiar los parámetros | Directorio | Singleton |
 | GET | `/api/estado-cuenta/{registro}` | CU-02 Consultar estado de cuenta (meses adeudados por año) | El afiliado o el directorio | Facade |
 | GET | `/api/estado-cuenta/{registro}/tribunal` | CU-03 Consultar saldo de tribunal | El afiliado o el directorio | Facade |
 | GET | `/api/pagos/{registro}` | CU-05 Gestionar pagos (consulta) | El afiliado o el directorio | |
-| POST | `/api/pagos/plataforma` | CU-04 Pagar aportes (simulado, del afiliado que inició sesión) | Afiliado | Factory Method |
-| POST | `/api/pagos/oficina` | CU-05 Registrar el pago de un recibo físico | Directorio | Factory Method |
-| PUT | `/api/pagos/{numeroRecibo}` | CU-05 Corregir pago (queda en la bitácora) | Directorio | Decorator |
+| POST | `/api/pagos/plataforma` | CU-04 Pagar aportes (simulado, del afiliado que inició sesión; monto = meses × aporte) | Afiliado | Factory Method |
+| POST | `/api/pagos/oficina` | CU-05 Registrar el pago de un recibo físico (monto = meses × aporte; prefijo P- reservado; un afiliado con baja paga solo hasta su deuda) | Directorio | Factory Method |
+| PUT | `/api/pagos/{numeroRecibo}` | CU-05 Corregir los meses de un pago: el monto se recalcula con el precio por mes del propio recibo y la bitácora guarda el antes y el después | Directorio | Decorator |
 | GET | `/api/afiliados` | CU-06 Gestionar afiliados (lista con estado y deuda) | Directorio | |
 | GET | `/api/afiliados/{registro}` | CU-06 Ver un afiliado | Directorio | |
 | GET | `/api/afiliados/{registro}/pagos` | Pagos de un afiliado (recurso relacionado) | Directorio | |
@@ -194,12 +195,14 @@ Un afiliado solo puede ver su propia información (RF-02).
 | GET | `/api/reportes/{tipo}/excel` | CU-09 Descargar en Excel (`defensas`, `estados`, `matriz`) | Directorio | Builder + Adapter |
 | GET | `/api/defensas` | CU-07 Gestionar defensas (consulta) | Directorio | |
 | GET | `/api/defensas/{id}` | CU-07 Ver una defensa (404 si no existe) | Directorio | |
-| POST | `/api/defensas` | CU-07 Registrar defensa (con `advertencias` si el tribunal está inactivo, RF-26) | Directorio | Chain of Responsibility |
+| POST | `/api/defensas` | CU-07 Registrar defensa (universidad del catálogo; `advertencias` si el tribunal está inactivo, RF-26, o llegó al tope del mes, RF-34) | Directorio | Chain of Responsibility |
 | PUT | `/api/defensas/{id}` | CU-07 Corregir defensa (RF-08; 409 si está pagada y se cambia el tribunal) | Directorio | Chain of Responsibility |
 | POST | `/api/defensas/{id}/pago` | CU-07 Pagar defensa con un recibo (RF-10; 404 si no existe, 409 si ya está pagada; queda en la bitácora) | Directorio | |
 | GET | `/api/avisos` | Avisos, incluidos los vencidos (RF-22) | Directorio | |
 | GET | `/api/avisos/vigentes` | Avisos que vencen hoy o después (RF-22) | Con sesión | |
 | POST / PUT / DELETE | `/api/avisos`, `/api/avisos/{id}` | Publicar, editar y retirar avisos (RF-22) | Directorio | |
+| GET | `/api/catalogos/universidades`, `/carreras`, `/modalidades` | Catálogos usados en las defensas (RF-27) | Con sesión | |
+| POST / PUT / DELETE | `/api/catalogos/{catalogo}`, `/api/catalogos/{catalogo}/{id}` | Mantener los catálogos (409 si el nombre se repite o está en uso) | Directorio | |
 | POST | `/api/ajustes` | CU-10 Registrar ajuste | Superadministrador | Decorator |
 | GET | `/api/ajustes/bitacora` | Bitácora de ajustes y correcciones | Directorio | |
 
@@ -235,15 +238,23 @@ Cada patrón está marcado en el código con un comentario `// Patrón …`.
 | `Pagos` | `Id` (número de recibo único) | Cada pago es de un afiliado (`AfiliadoId`); un afiliado tiene muchos pagos |
 | `Defensas` | `Id` | Cada defensa tiene un tribunal (`AfiliadoId`); un tribunal tiene muchas defensas |
 | `Ajustes` | `Id` | Cada ajuste es de un afiliado y lo registra un superadministrador |
-| `Bitacora` | `Id` | Registro de cada ajuste y corrección de pago, con los valores anterior y nuevo |
+| `Bitacora` | `Id` | Registro de todo lo que mueve una deuda (ajustes, correcciones de pagos, bajas, inicio de cobro, parámetros y pagos de defensas), con los valores anterior y nuevo; sin claves foráneas y sin ruta para borrarla |
 | `FotosAfiliados` | `AfiliadoId` | Una foto por afiliado (uno a uno) |
 | `RecibosDefensas` | `Id` | El recibo con que se pagó una defensa (uno a cero o uno); un recibo físico que paga varias defensas repite su número en cada registro |
 | `Avisos` | `Id` | Cada aviso lo publica un miembro del directorio (`MiembroDirectorioId`); vigente hasta su fecha de vencimiento |
+| `Universidades` | `Id` (nombre único) | Catálogo con dirección, autoridad y cargo; cada defensa es de una universidad (`UniversidadId`) |
+| `Carreras` | `Id` (nombre único) | Catálogo; una defensa puede indicar su carrera (`CarreraId`, opcional) |
+| `Modalidades` | `Id` (nombre único) | Catálogo de modalidades de graduación; `ModalidadId` opcional en la defensa |
 | `Parametros` | `Id` | Una sola fila: aporte mensual, monto por defensa, umbral de inactividad y tope de defensas |
 
 La deuda se calcula en bolivianos, como en el Excel del Colegio: meses desde el inicio de cobro (hasta la baja, si hay) ×
 aporte mensual − pagos − ajustes. Si es negativa, es saldo a favor. El afiliado está inactivo si la deuda supera el umbral
 (4 cuotas, Bs 140).
+
+Datos ampliados del Excel del Colegio (RF-32), todos opcionales: en la defensa (oficio de la universidad, fecha de
+recepción, estudiante, carrera, modalidad, hora, dirección y aula), en el afiliado (género, teléfono, nacimiento, correo,
+profesión, universidad de egreso, títulos, grado y documentación), en el tribunal (carrera, universidad, taller y
+observación) y en el pago (detalle y universidad). El número de oficio de la defensa es único.
 
 ## Estado actual
 
@@ -256,3 +267,9 @@ aporte mensual − pagos − ajustes. Si es negativa, es saldo a favor. El afili
   - Superadministrador: Ajustes, con la bitácora.
   - Afiliado tribunal: Mis defensas, con el saldo de defensas, la deuda de aportes y el saldo neto (CU-03).
   - Afiliado: los avisos vigentes en Mi estado de cuenta.
+  - Sprint 3: catálogos de universidades, carreras y modalidades (RF-27), datos ampliados (RF-32), buscador de
+    afiliados (RF-24), matriz con contacto y profesión (RF-20), reporte de defensas con subtotales por tribunal en Excel
+    (RF-13), aviso del tope mensual (RF-34) y cambio de contraseña para todos los roles.
+  - Pagos: el monto se calcula con los meses y no se edita; un afiliado con baja paga solo hasta saldar su deuda.
+  - Aplicación web instalable (RF-35): manifiesto, íconos y service worker con página sin conexión. En localhost se
+    instala desde Chrome o Edge; en un celular real hace falta publicarla con HTTPS.
