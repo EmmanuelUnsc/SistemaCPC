@@ -68,6 +68,12 @@ public class CuentaController : Controller
     }
 
     [Authorize]
+    public IActionResult AccesoDenegado()
+    {
+        return View();
+    }
+
+    [Authorize]
     public IActionResult Contrasena()
     {
         return View();

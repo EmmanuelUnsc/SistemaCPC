@@ -26,7 +26,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     .AddCookie(opciones =>
     {
         opciones.LoginPath = "/Cuenta/Login";
-        opciones.AccessDeniedPath = "/Cuenta/Login";
+        opciones.AccessDeniedPath = "/Cuenta/AccesoDenegado";
         opciones.ExpireTimeSpan = TimeSpan.FromMinutes(15);
         opciones.SlidingExpiration = true;
     });
