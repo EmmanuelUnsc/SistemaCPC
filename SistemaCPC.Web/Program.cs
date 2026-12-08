@@ -1,5 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using SistemaCPC.Web.Filtros;
 using SistemaCPC.Web.Servicios;
 
@@ -18,6 +20,20 @@ builder.Services.AddHttpClient("Api", cliente =>
     cliente.BaseAddress = new Uri(builder.Configuration["ApiUrl"]!));
 builder.Services.AddHttpContextAccessor();
 
+// Las claves que cifran la cookie de sesión se guardan en disco: si la Web se reinicia, nadie pierde la sesión.
+var protector = builder.Services.AddDataProtection()
+    .SetApplicationName("SistemaCPC.Web")
+    .PersistKeysToFileSystem(new DirectoryInfo(
+        builder.Configuration["ClavesDeSesion"] ?? Path.Combine(builder.Environment.ContentRootPath, "claves-de-sesion")));
+if (OperatingSystem.IsWindows())
+{
+    protector.ProtectKeysWithDpapi(); // en disco quedan cifradas con la cuenta de Windows
+}
+
+// Detrás del túnel HTTPS (cloudflared, en el mismo equipo) la Web recibe HTTP: así sabe que el original era HTTPS.
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
 // Patrón Proxy
 builder.Services.AddScoped<IServicioAutenticacion, ProxyAutenticacion>();
 builder.Services.AddScoped<ProxyApi>();
@@ -32,6 +48,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {

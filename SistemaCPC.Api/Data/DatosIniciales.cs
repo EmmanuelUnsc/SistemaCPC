@@ -72,6 +72,33 @@ public static class DatosIniciales
         context.SaveChanges();
     }
 
+    // Producción: no se crean usuarios, catálogos ni datos de prueba. Si la base está vacía, solo el
+    // superadministrador inicial (con la contraseña de AdminInicial__Contrasena) y los parámetros del Colegio.
+    public static void CargarProduccion(CpcContext context, string? contrasenaAdmin)
+    {
+        context.Database.Migrate();
+
+        if (!context.Usuarios.Any())
+        {
+            if (string.IsNullOrWhiteSpace(contrasenaAdmin) || contrasenaAdmin.Length < 8)
+            {
+                throw new InvalidOperationException(
+                    "La base está vacía: configure AdminInicial__Contrasena (8 caracteres o más) para crear el superadministrador inicial.");
+            }
+
+            var admin = new Superadministrador { Registro = "admin", Nombre = "Superadministrador", Cargo = "Presidencia", Rol = Rol.Superadministrador };
+            admin.ContrasenaCifrada = new PasswordHasher<Usuario>().HashPassword(admin, contrasenaAdmin);
+            context.Usuarios.Add(admin);
+        }
+
+        if (!context.Parametros.Any())
+        {
+            context.Parametros.Add(new Parametros { AporteMensual = 35, MontoPorDefensa = 208, UmbralInactividad = 4, TopeDefensasMes = 0 });
+        }
+
+        context.SaveChanges();
+    }
+
     private static void CargarCatalogos(CpcContext context)
     {
         if (!context.Universidades.Any())

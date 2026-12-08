@@ -31,6 +31,13 @@ builder.Services.AddOpenApi(opciones => opciones.AddDocumentTransformer((documen
 }));
 
 var opcionesToken = builder.Configuration.GetSection("Token").Get<OpcionesToken>()!;
+
+// Fuera de desarrollo, la clave que firma los tokens tiene que venir de Token__Clave, no del repositorio.
+if (!builder.Environment.IsDevelopment()
+    && (opcionesToken.Clave.StartsWith("clave-de-desarrollo") || opcionesToken.Clave.Length < 32))
+{
+    throw new InvalidOperationException("Configure Token__Clave con una clave propia de 32 caracteres o más.");
+}
 builder.Services.AddSingleton(opcionesToken);
 builder.Services.AddSingleton<EmisorToken>();
 
@@ -84,9 +91,13 @@ using (var scope = app.Services.CreateScope())
     {
         DatosDemo.Cargar(context);
     }
-    else
+    else if (app.Environment.IsDevelopment())
     {
         DatosIniciales.Cargar(context);
+    }
+    else
+    {
+        DatosIniciales.CargarProduccion(context, builder.Configuration["AdminInicial:Contrasena"]);
     }
     app.Services.GetRequiredService<ParametrosSistema>().Cargar(context.Parametros.First());
 }
