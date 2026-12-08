@@ -1,16 +1,17 @@
 @model PantallaDefensas
 @{
-    ViewData["Title"] = "Registrar defensa";
+    ViewData["Title"] = "Defensas";
     var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
     var delMes = Model.Defensas.Select(d => new { id = d.Id, tribunal = d.RegistroTribunal, mes = d.Fecha.ToString("yyyy-MM") });
 }
 
-<ul class="nav nav-pills mb-3">
-    <li class="nav-item"><a class="nav-link active" aria-current="page" asp-action="Index">Registrar defensa</a></li>
+<ul class="nav nav-pills mb-3 cpc-pestanas" aria-label="Acciones de defensas">
+    <li class="nav-item"><button type="button" class="nav-link active" data-pestana="registrar" aria-current="page">Registrar defensa</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-pestana="corregir">Corregir defensa</button></li>
     <li class="nav-item"><a class="nav-link" asp-action="Pago">Pagar defensa</a></li>
 </ul>
 
-<h1>Registrar defensa</h1>
+<h1 data-encabezado>Registrar defensa</h1>
 
 @if (ViewData["Error"] != null)
 {
@@ -22,20 +23,26 @@
     <div class="alert alert-warning" role="status">@TempData["Advertencia"]</div>
 }
 
-<section class="cpc-panel">
+<section class="cpc-panel" data-panel="corregir" hidden>
     @if (Model.Defensas.Count == 0)
     {
         <div class="cpc-vacio"><strong>Sin defensas</strong><span>Todavía no hay defensas registradas.</span></div>
     }
     else
     {
+        <div class="row g-2 mb-3">
+            <div class="col-md-6 col-lg-5">
+                <label class="form-label" for="buscar-defensa">Buscar por oficio, universidad, estudiante o tribunal</label>
+                <input type="search" class="form-control" id="buscar-defensa" data-filtrar="#tabla-defensas" data-limite="50" autocomplete="off" />
+            </div>
+        </div>
         <div class="table-responsive cpc-desliza">
-            <table class="table table-sm seleccionable align-middle">
+            <table class="table table-sm seleccionable align-middle" id="tabla-defensas">
                 <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Estudiante</th><th>Tribunal</th><th>Estado</th></tr></thead>
                 <tbody>
                     @foreach (var d in Model.Defensas)
                     {
-                        <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-universidad="@d.UniversidadId" data-carta="@d.Carta"
+                        <tr data-id="@d.Id" data-etiqueta="@d.NumeroOficio" data-oficio="@d.NumeroOficio" data-universidad="@d.UniversidadId" data-carta="@d.Carta"
                             data-fecha="@d.Fecha.ToString("yyyy-MM-dd")" data-tribunal="@d.RegistroTribunal"
                             data-oficiouniv="@d.OficioUniversidad" data-recepcion="@d.FechaRecepcion?.ToString("yyyy-MM-dd")"
                             data-estudiante="@d.Estudiante" data-carrera="@d.CarreraId" data-modalidad="@d.ModalidadId"
@@ -48,14 +55,13 @@
                 </tbody>
             </table>
         </div>
-        <p class="cpc-ayuda">Elija una defensa para corregirla. Si ya está pagada, no se puede cambiar el tribunal.</p>
+        <p class="cpc-ayuda"><span data-filtro-info="#tabla-defensas"></span> Elija una defensa para corregirla. Si ya está pagada, no se puede cambiar el tribunal.</p>
     }
 </section>
 
-<section class="cpc-panel">
+<section class="cpc-panel" data-formulario id="formulario-defensa">
     <div class="cpc-panel-cabecera">
-        <h2 class="h5">Datos de la defensa</h2>
-        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nueva defensa</button>
+        <h2 class="h5" data-titulo-form data-titulo-nuevo="Datos de la nueva defensa" data-titulo-editar="Corrigiendo la defensa {etiqueta}">Datos de la nueva defensa</h2>
     </div>
 
     <form asp-action="Guardar" method="post" class="row g-3">
@@ -159,8 +165,10 @@
                 </div>
             </div>
         </details>
-        <div class="col-12">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+        <div class="col-12 cpc-acciones">
+            <button type="submit" class="btn btn-primary" data-solo-nuevo>Registrar defensa</button>
+            <button type="submit" class="btn btn-primary" data-solo-editar>Guardar corrección</button>
+            <button type="button" class="btn btn-outline-secondary" data-solo-editar data-cancelar>Cancelar</button>
         </div>
     </form>
 </section>
@@ -205,9 +213,46 @@
             revisarTope();
             revisarTribunal();
         }));
-        document.querySelector("[data-limpiar]").addEventListener("click", () => {
+        // Pestañas: Registrar muestra el formulario vacío; Corregir muestra la lista y el formulario al elegir una defensa.
+        const formulario = document.getElementById("formulario-defensa");
+        const encabezado = document.querySelector("[data-encabezado]");
+
+        function nuevaDefensa() {
+            cpcLimpiar();
             campoFecha.value = "@hoy";
+            document.getElementById("datos-ampliados").open = false;
             revisarTope();
+            revisarTribunal();
+        }
+
+        function mostrar(pestana) {
+            document.querySelectorAll("[data-panel]").forEach(panel => panel.hidden = panel.dataset.panel !== pestana);
+            document.querySelectorAll(".cpc-pestanas button.nav-link").forEach(boton => {
+                const activa = boton.dataset.pestana === pestana;
+                boton.classList.toggle("active", activa);
+                if (activa) boton.setAttribute("aria-current", "page"); else boton.removeAttribute("aria-current");
+            });
+            encabezado.textContent = pestana === "corregir" ? "Corregir defensa" : "Registrar defensa";
+            nuevaDefensa();
+            formulario.hidden = pestana === "corregir";
+        }
+
+        document.querySelectorAll(".cpc-pestanas button[data-pestana]").forEach(boton =>
+            boton.addEventListener("click", () => mostrar(boton.dataset.pestana)));
+
+        document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
+            formulario.hidden = false;
+            formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+        }));
+
+        document.querySelector("[data-cancelar]").addEventListener("click", () => {
+            nuevaDefensa();
+            formulario.hidden = true;
+            document.querySelector("[data-panel='corregir']").scrollIntoView({ behavior: "smooth", block: "start" });
         });
+
+        if (location.hash === "#corregir") {
+            mostrar("corregir");
+        }
     </script>
 }

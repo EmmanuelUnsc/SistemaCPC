@@ -37,7 +37,7 @@
                 <tbody>
                     @foreach (var u in Model.Universidades)
                     {
-                        <tr data-id="@u.Id" data-nombre="@u.Nombre" data-direccion="@u.Direccion" data-autoridad="@u.Autoridad" data-cargo="@u.Cargo">
+                        <tr data-id="@u.Id" data-etiqueta="@u.Nombre" data-nombre="@u.Nombre" data-direccion="@u.Direccion" data-autoridad="@u.Autoridad" data-cargo="@u.Cargo">
                             <td class="fw-semibold">@u.Nombre</td><td>@u.Direccion</td><td>@u.Autoridad</td><td>@u.Cargo</td><td class="cpc-num">@u.Defensas</td>
                         </tr>
                     }
@@ -53,7 +53,7 @@
                 <tbody>
                     @foreach (var e in Model.Elementos)
                     {
-                        <tr data-id="@e.Id" data-nombre="@e.Nombre">
+                        <tr data-id="@e.Id" data-etiqueta="@e.Nombre" data-nombre="@e.Nombre">
                             <td class="fw-semibold">@e.Nombre</td><td class="cpc-num">@e.Defensas</td>
                         </tr>
                     }
@@ -64,10 +64,10 @@
     <p class="cpc-ayuda">Elija una fila para corregirla o quitarla. Lo que ya usa alguna defensa no se puede quitar.</p>
 </section>
 
-<section class="cpc-panel">
+<section class="cpc-panel" data-formulario>
     <div class="cpc-panel-cabecera">
-        <h2 class="h5">Datos de la @singular</h2>
-        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nueva @singular</button>
+        <h2 class="h5" data-titulo-form data-titulo-nuevo="Nueva @singular" data-titulo-editar="Editando: {etiqueta}">Nueva @singular</h2>
+        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar data-solo-editar>Nueva @singular</button>
     </div>
 
     <form asp-action="Guardar" method="post" class="row g-3">
@@ -93,8 +93,9 @@
             </div>
         }
         <div class="col-12 cpc-acciones">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="submit" class="btn btn-outline-danger" asp-action="Quitar" formnovalidate>Quitar</button>
+            <button type="submit" class="btn btn-primary" data-solo-nuevo>Agregar</button>
+            <button type="submit" class="btn btn-primary" data-solo-editar>Guardar cambios</button>
+            <button type="submit" class="btn btn-outline-danger" asp-action="Quitar" formnovalidate data-solo-editar>Quitar</button>
         </div>
     </form>
 </section>

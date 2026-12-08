@@ -41,12 +41,15 @@
                 </div>
             </dl>
         </div>
-        <div class="cpc-resumen-accion">
-            <a class="btn btn-lg cpc-boton-pagar" asp-action="Pagar">Pagar mi deuda</a>
-        </div>
+        @if (Model.Deuda > 0)
+        {
+            <div class="cpc-resumen-accion">
+                <a class="btn btn-lg cpc-boton-pagar" asp-action="Pagar">Pagar mi deuda</a>
+            </div>
+        }
     </section>
 
-    <p class="cpc-ayuda mt-0 mb-4">¿Todavía ingresa con la contraseña inicial (su carnet)? Le sugerimos
+    <p class="cpc-ayuda mt-0 mb-4">¿Todavía ingresa con la contraseña que le entregó el Colegio? Le sugerimos
         <a asp-controller="Cuenta" asp-action="Contrasena">cambiarla</a>.</p>
 
     <div class="row g-4">

@@ -1,35 +1,103 @@
-﻿document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => {
-    fila.addEventListener("click", () => {
-        fila.closest("tbody").querySelectorAll("tr").forEach(f => f.classList.remove("seleccionada"));
-        fila.classList.add("seleccionada");
+﻿// Comportamiento común de las pantallas "lista + formulario" del directorio.
+// - Al elegir una fila de una tabla .seleccionable, sus data-* llenan los campos f-<nombre>.
+// - [data-titulo-form]: título del formulario; cambia entre data-titulo-nuevo y data-titulo-editar ({etiqueta} = data-etiqueta de la fila).
+// - [data-solo-editar]: se ve solo con una fila elegida (acciones como Quitar o Retirar).
+// - [data-requiere-seleccion]: queda deshabilitado hasta elegir una fila.
+// - [data-formulario]: al elegir una fila, la pantalla baja hasta él si no está a la vista.
+// - [data-limpiar]: vuelve el formulario al modo "nuevo".
+// - input[data-filtrar="#tabla"]: filtra las filas por texto; data-limite muestra solo las primeras N.
 
-        for (const [campo, valor] of Object.entries(fila.dataset)) {
-            const control = document.getElementById("f-" + campo);
-            if (!control) continue;
-            if (control.type === "checkbox") {
-                control.checked = valor === "true";
-            } else {
-                control.value = valor;
-            }
-        }
+function cpcModo(fila) {
+    const editando = Boolean(fila);
 
-        document.querySelectorAll("[data-solo-al-crear]").forEach(control => control.readOnly = true);
+    document.querySelectorAll("[data-titulo-form]").forEach(titulo => {
+        titulo.textContent = editando
+            ? (titulo.dataset.tituloEditar || "").replace("{etiqueta}", fila.dataset.etiqueta || "")
+            : titulo.dataset.tituloNuevo || titulo.textContent;
     });
+    document.querySelectorAll("[data-solo-editar]").forEach(control => control.hidden = !editando);
+    document.querySelectorAll("[data-solo-nuevo]").forEach(control => control.hidden = editando);
+    document.querySelectorAll("[data-requiere-seleccion]").forEach(control => control.disabled = !editando);
+    document.querySelectorAll("[data-solo-al-crear]").forEach(control => control.readOnly = editando);
+}
+
+function cpcElegir(fila, bajar = true) {
+    fila.closest("tbody").querySelectorAll("tr").forEach(f => f.classList.remove("seleccionada"));
+    fila.classList.add("seleccionada");
+
+    for (const [campo, valor] of Object.entries(fila.dataset)) {
+        const control = document.getElementById("f-" + campo);
+        if (!control) continue;
+        if (control.type === "checkbox") {
+            control.checked = valor === "true";
+        } else {
+            control.value = valor;
+        }
+    }
+
+    cpcModo(fila);
+
+    const formulario = document.querySelector("[data-formulario]");
+    if (bajar && formulario && !formulario.hidden) {
+        const caja = formulario.getBoundingClientRect();
+        if (caja.top > window.innerHeight - 80 || caja.bottom < 0) {
+            formulario.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+}
+
+function cpcLimpiar() {
+    document.querySelectorAll("tr.seleccionada").forEach(f => f.classList.remove("seleccionada"));
+    document.querySelectorAll("[id^='f-']").forEach(control => {
+        if (control.type === "checkbox") {
+            control.checked = false;
+        } else if (control.tagName === "SELECT") {
+            control.selectedIndex = 0;
+        } else {
+            control.value = "";
+        }
+    });
+
+    cpcModo(null);
+}
+
+document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => {
+    fila.addEventListener("click", () => cpcElegir(fila));
 });
 
 document.querySelectorAll("[data-limpiar]").forEach(boton => {
-    boton.addEventListener("click", () => {
-        document.querySelectorAll("tr.seleccionada").forEach(f => f.classList.remove("seleccionada"));
-        document.querySelectorAll("[id^='f-']").forEach(control => {
-            if (control.type === "checkbox") {
-                control.checked = false;
-            } else if (control.tagName === "SELECT") {
-                control.selectedIndex = 0;
-            } else {
-                control.value = "";
-            }
-        });
+    boton.addEventListener("click", cpcLimpiar);
+});
 
-        document.querySelectorAll("[data-solo-al-crear]").forEach(control => control.readOnly = false);
-    });
+if (document.querySelector("[data-titulo-form], [data-solo-editar], [data-solo-nuevo], [data-requiere-seleccion]")) {
+    cpcModo(null);
+}
+
+document.querySelectorAll("input[data-filtrar]").forEach(campo => {
+    const tabla = document.querySelector(campo.dataset.filtrar);
+    if (!tabla) return;
+    const limite = Number(campo.dataset.limite) || Infinity;
+    const info = document.querySelector(`[data-filtro-info="${campo.dataset.filtrar}"]`);
+    const filas = [...tabla.querySelectorAll("tbody tr")];
+
+    const filtrar = () => {
+        const texto = campo.value.trim().toLowerCase();
+        let coinciden = 0;
+        let visibles = 0;
+        filas.forEach(fila => {
+            const coincide = !texto || fila.textContent.toLowerCase().includes(texto);
+            if (coincide) coinciden++;
+            const mostrar = coincide && visibles < limite;
+            if (mostrar) visibles++;
+            fila.hidden = !mostrar;
+        });
+        if (info) {
+            info.textContent = coinciden > visibles
+                ? `Se muestran ${visibles} de ${coinciden}. Escriba en el buscador para encontrar las demás.`
+                : `${coinciden} ${coinciden === 1 ? "resultado" : "resultados"}.`;
+        }
+    };
+
+    campo.addEventListener("input", filtrar);
+    filtrar();
 });

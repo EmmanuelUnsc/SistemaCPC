@@ -29,7 +29,7 @@
                 <tbody>
                     @foreach (var a in Model)
                     {
-                        <tr data-id="@a.Id" data-titulo="@a.Titulo" data-mensaje="@a.Mensaje" data-vencimiento="@a.FechaVencimiento.ToString("yyyy-MM-dd")">
+                        <tr data-id="@a.Id" data-etiqueta="@a.Titulo" data-titulo="@a.Titulo" data-mensaje="@a.Mensaje" data-vencimiento="@a.FechaVencimiento.ToString("yyyy-MM-dd")">
                             <td class="fw-semibold">@a.Titulo</td><td>@Formato.Fecha(a.FechaPublicacion)</td><td>@Formato.Fecha(a.FechaVencimiento)</td><td>@a.PublicadoPor</td>
                             <td><span class="badge @(a.FechaVencimiento >= hoy ? "text-bg-success" : "text-bg-secondary")">@(a.FechaVencimiento >= hoy ? "Vigente" : "Vencido")</span></td>
                         </tr>
@@ -41,10 +41,10 @@
     }
 </section>
 
-<section class="cpc-panel">
+<section class="cpc-panel" data-formulario>
     <div class="cpc-panel-cabecera">
-        <h2 class="h5">Datos del aviso</h2>
-        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nuevo aviso</button>
+        <h2 class="h5" data-titulo-form data-titulo-nuevo="Nuevo aviso" data-titulo-editar="Editando el aviso: {etiqueta}">Nuevo aviso</h2>
+        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar data-solo-editar>Nuevo aviso</button>
     </div>
 
     <form asp-action="Guardar" method="post" class="row g-3">
@@ -62,8 +62,9 @@
             <textarea class="form-control" id="f-mensaje" name="mensaje" rows="4" maxlength="1000" required></textarea>
         </div>
         <div class="col-12 cpc-acciones">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <button type="submit" class="btn btn-outline-danger" asp-action="Retirar" formnovalidate>Retirar</button>
+            <button type="submit" class="btn btn-primary" data-solo-nuevo>Publicar aviso</button>
+            <button type="submit" class="btn btn-primary" data-solo-editar>Guardar cambios</button>
+            <button type="submit" class="btn btn-outline-danger" asp-action="Retirar" formnovalidate data-solo-editar>Retirar</button>
         </div>
     </form>
 </section>

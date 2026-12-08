@@ -4,8 +4,9 @@
     var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
 }
 
-<ul class="nav nav-pills mb-3">
+<ul class="nav nav-pills mb-3 cpc-pestanas" aria-label="Acciones de defensas">
     <li class="nav-item"><a class="nav-link" asp-action="Index">Registrar defensa</a></li>
+    <li class="nav-item"><a class="nav-link" href="@Url.Action("Index")#corregir">Corregir defensa</a></li>
     <li class="nav-item"><a class="nav-link active" aria-current="page" asp-action="Pago">Pagar defensa</a></li>
 </ul>
 
@@ -35,7 +36,7 @@
                         <tbody>
                             @foreach (var d in Model.PorPagar)
                             {
-                                <tr data-id="@d.Id" data-oficio="@d.NumeroOficio" data-tribunal="@d.Tribunal">
+                                <tr data-id="@d.Id" data-etiqueta="@d.NumeroOficio" data-oficio="@d.NumeroOficio" data-tribunal="@d.Tribunal">
                                     <td class="text-nowrap">@d.NumeroOficio</td><td>@Formato.Fecha(d.Fecha)</td><td>@d.Universidad</td><td>@d.Tribunal</td>
                                 </tr>
                             }
@@ -47,8 +48,8 @@
         </section>
     </div>
     <div class="col-lg-5">
-        <section class="cpc-panel">
-            <h2 class="h6">Recibo</h2>
+        <section class="cpc-panel" data-formulario>
+            <h2 class="h6" data-titulo-form data-titulo-nuevo="Recibo: elija primero una defensa de la lista" data-titulo-editar="Recibo de la defensa {etiqueta}">Recibo</h2>
             <form asp-action="Pagar" method="post" class="row g-3">
                 <input type="hidden" id="f-id" name="id" />
                 <div class="col-6">
@@ -73,7 +74,7 @@
                 </div>
                 <div class="col-12">
                     <div class="form-text mt-0 mb-3">Un recibo físico puede pagar varias defensas: registre el mismo número en cada una.</div>
-                    <button type="submit" class="btn btn-primary">Registrar pago</button>
+                    <button type="submit" class="btn btn-primary" data-requiere-seleccion>Registrar pago</button>
                 </div>
             </form>
         </section>
@@ -87,8 +88,14 @@
             <h2 class="h6">Defensas pagadas</h2>
             <span class="badge text-bg-success">@Model.Pagadas.Count</span>
         </div>
+        <div class="row g-2 mb-3">
+            <div class="col-md-6 col-lg-5">
+                <label class="form-label" for="buscar-pagada">Buscar por oficio, tribunal o recibo</label>
+                <input type="search" class="form-control" id="buscar-pagada" data-filtrar="#tabla-pagadas" data-limite="50" autocomplete="off" />
+            </div>
+        </div>
         <div class="table-responsive cpc-desliza">
-            <table class="table table-sm align-middle">
+            <table class="table table-sm align-middle" id="tabla-pagadas">
                 <thead><tr><th>Oficio</th><th>Fecha</th><th>Universidad</th><th>Tribunal</th><th>Recibo</th></tr></thead>
                 <tbody>
                     @foreach (var d in Model.Pagadas)
@@ -98,5 +105,6 @@
                 </tbody>
             </table>
         </div>
+        <p class="cpc-ayuda" data-filtro-info="#tabla-pagadas"></p>
     </section>
 }

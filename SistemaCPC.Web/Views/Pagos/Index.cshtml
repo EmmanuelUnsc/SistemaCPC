@@ -45,10 +45,10 @@
         <input type="hidden" name="registro" value="@afiliado.Registro" />
         <div class="row g-4">
             <div class="col-lg-5">
-                <section class="cpc-panel">
+                <section class="cpc-panel" data-formulario>
                     <div class="cpc-panel-cabecera">
-                        <h2 class="h6">Datos del pago</h2>
-                        <button type="button" class="btn btn-sm btn-outline-primary cpc-mas" data-limpiar>Nuevo pago</button>
+                        <h2 class="h6" data-titulo-form data-titulo-nuevo="Nuevo pago" data-titulo-editar="Corrigiendo el recibo {etiqueta}">Nuevo pago</h2>
+                        <button type="button" class="btn btn-sm btn-outline-primary cpc-mas" data-limpiar data-solo-editar>Volver a nuevo pago</button>
                     </div>
                     <div class="row g-3">
                         <div class="col-6">
@@ -70,6 +70,14 @@
                         </div>
                         <div class="col-12">
                             <div class="form-text mt-0" id="ayuda-monto">El monto se calcula con los meses: al registrar, meses × aporte vigente; al corregir, meses × el precio por mes del propio recibo. Si un monto no encaja en meses enteros, lo resuelve el superadministrador con un ajuste.</div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label" for="f-detalle">Detalle (opcional)</label>
+                            <input class="form-control" id="f-detalle" name="detalle" maxlength="200" placeholder="Por ejemplo: Pago de enero a junio de 2026" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="f-universidad-pago">Universidad (opcional)</label>
+                            <input class="form-control" id="f-universidad-pago" name="universidad" maxlength="80" />
                         </div>
                         <div class="col-12" id="bloque-motivo" hidden>
                             <label class="form-label" for="f-motivo">Motivo de la corrección</label>
@@ -97,7 +105,7 @@
                                 <tbody>
                                     @foreach (var pago in Model.Pagos)
                                     {
-                                        <tr data-recibo="@pago.NumeroRecibo" data-fecha="@pago.Fecha.ToString("yyyy-MM-dd")"
+                                        <tr data-etiqueta="@pago.NumeroRecibo" data-detalle="@pago.Detalle" data-universidad-pago="@pago.Universidad" data-recibo="@pago.NumeroRecibo" data-fecha="@pago.Fecha.ToString("yyyy-MM-dd")"
                                             data-monto="@pago.Monto.ToString("0.##")" data-meses="@pago.MesesCubiertos"
                                             data-precio="@((pago.Monto / Math.Max(1, pago.MesesCubiertos)).ToString(System.Globalization.CultureInfo.InvariantCulture))">
                                             <td>@pago.NumeroRecibo</td><td>@Formato.Fecha(pago.Fecha)</td><td class="cpc-num">@Formato.Bs(pago.Monto)</td>
@@ -130,30 +138,6 @@
                 }
             </div>
         </div>
-        <section class="cpc-panel" id="datos-adicionales-pago">
-            <h2 class="h6">Datos adicionales del recibo</h2>
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label" for="f-detalle">Detalle</label>
-                    <input class="form-control" id="f-detalle" name="detalle" maxlength="200" placeholder="Por ejemplo: Pago de enero a junio de 2026" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label" for="f-universidad-pago">Universidad</label>
-                    <input class="form-control" id="f-universidad-pago" name="universidad" maxlength="80" />
-                </div>
-            </div>
-            @foreach (var pago in Model.Pagos)
-            {
-                <input type="hidden" data-pago-recibo="@pago.NumeroRecibo" data-detalle="@pago.Detalle" data-universidad="@pago.Universidad" />
-            }
-            <script>
-                document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
-                    const datos = [...document.querySelectorAll("[data-pago-recibo]")].find(d => d.dataset.pagoRecibo === fila.dataset.recibo);
-                    document.getElementById("f-detalle").value = datos?.dataset.detalle ?? "";
-                    document.getElementById("f-universidad-pago").value = datos?.dataset.universidad ?? "";
-                }));
-            </script>
-        </section>
     </form>
 }
 
