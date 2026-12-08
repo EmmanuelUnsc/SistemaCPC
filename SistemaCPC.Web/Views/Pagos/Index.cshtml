@@ -76,8 +76,8 @@
                             <input class="form-control" id="f-detalle" name="detalle" maxlength="200" placeholder="Por ejemplo: Pago de enero a junio de 2026" />
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="f-universidad-pago">Universidad (opcional)</label>
-                            <input class="form-control" id="f-universidad-pago" name="universidad" maxlength="80" />
+                            <label class="form-label" for="f-universidadpago">Universidad (opcional)</label>
+                            <input class="form-control" id="f-universidadpago" name="universidad" maxlength="80" />
                         </div>
                         <div class="col-12" id="bloque-motivo" hidden>
                             <label class="form-label" for="f-motivo">Motivo de la corrección</label>
@@ -105,7 +105,7 @@
                                 <tbody>
                                     @foreach (var pago in Model.Pagos)
                                     {
-                                        <tr data-etiqueta="@pago.NumeroRecibo" data-detalle="@pago.Detalle" data-universidad-pago="@pago.Universidad" data-recibo="@pago.NumeroRecibo" data-fecha="@pago.Fecha.ToString("yyyy-MM-dd")"
+                                        <tr data-etiqueta="@pago.NumeroRecibo" data-detalle="@pago.Detalle" data-universidadpago="@pago.Universidad" data-recibo="@pago.NumeroRecibo" data-fecha="@pago.Fecha.ToString("yyyy-MM-dd")"
                                             data-monto="@pago.Monto.ToString("0.##")" data-meses="@pago.MesesCubiertos"
                                             data-precio="@((pago.Monto / Math.Max(1, pago.MesesCubiertos)).ToString(System.Globalization.CultureInfo.InvariantCulture))">
                                             <td>@pago.NumeroRecibo</td><td>@Formato.Fecha(pago.Fecha)</td><td class="cpc-num">@Formato.Bs(pago.Monto)</td>

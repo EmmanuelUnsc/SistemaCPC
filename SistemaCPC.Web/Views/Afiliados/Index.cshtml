@@ -317,7 +317,7 @@
         }));
 
         // Al volver de una búsqueda o de guardar, el afiliado queda elegido y se ve su ficha en la lista.
-        const buscado = document.querySelector("tr[data-buscado]");
+        const buscado = document.querySelector("tr[data-buscado='true']");
         if (buscado) {
             cpcElegir(buscado, false);
             elegirAfiliado(buscado);
