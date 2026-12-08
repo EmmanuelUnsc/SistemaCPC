@@ -15,10 +15,18 @@
 <div class="cpc-encabezado">
     <div>
         <h1>Afiliados</h1>
-        <p>Elija un afiliado de la lista para editarlo o darlo de baja.</p>
+        <p>Busque o elija un afiliado en la lista para editarlo o darlo de baja; para registrar uno, use «Nuevo afiliado».</p>
     </div>
 </div>
 
+<ul class="nav nav-pills mb-3 cpc-pestanas" aria-label="Acciones de afiliados">
+    <li class="nav-item"><button type="button" class="nav-link active" data-pestana="lista" aria-current="page">Lista</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-pestana="nuevo">Nuevo afiliado</button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-pestana="editar" data-requiere-seleccion>Editar <span data-etiqueta-pestana></span></button></li>
+    <li class="nav-item"><button type="button" class="nav-link" data-pestana="baja" data-requiere-seleccion>Dar de baja</button></li>
+</ul>
+
+<div data-panel="lista">
 <form asp-action="Index" method="get" class="cpc-panel row g-2 mx-0 align-items-end" role="search">
     <div class="col-sm-8 col-md-5 col-lg-4">
         <label class="form-label" for="buscar">Buscar por número de registro</label>
@@ -50,6 +58,10 @@
             }
             <div><dt>Tribunal</dt><dd>@(ficha.EsTribunal && ficha.FechaBaja == null ? "Habilitado" : "No habilitado")@(ficha.EsTribunal && ficha.Estado == "Inactivo" ? " (inactivo: no es nominable)" : "")</dd></div>
         </dl>
+        <div class="cpc-acciones mb-3">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-ir-a="editar">Editar este afiliado</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" data-ir-a="baja">Darlo de baja</button>
+        </div>
     </section>
 }
 
@@ -67,7 +79,7 @@
             <tbody>
                 @foreach (var a in Model)
                 {
-                    <tr data-modo="editar" data-registro="@a.Registro" data-original="@a.Registro" data-nombre="@a.Nombre" data-carnet="@a.Carnet"
+                    <tr data-modo="editar" data-etiqueta="@a.Registro – @a.Nombre" data-registro="@a.Registro" data-original="@a.Registro" data-nombre="@a.Nombre" data-carnet="@a.Carnet"
                         data-afiliacion="@Iso(a.FechaAfiliacion)" data-cobro="@Iso(a.FechaInicioCobro)"
                         data-tribunal="@(a.EsTribunal ? "true" : "false")" data-baja="@a.MotivoBaja" data-fechabaja="@Iso(a.FechaBaja)"
                         data-genero="@a.Genero" data-telefono="@a.Telefono" data-nacimiento="@Iso(a.FechaNacimiento)" data-correo="@a.Correo"
@@ -118,12 +130,13 @@
             </nav>
         }
     </div>
+    <p class="cpc-ayuda">Toque una fila para editar a ese afiliado o darlo de baja.</p>
 </section>
+</div>
 
-<section class="cpc-panel">
+<section class="cpc-panel" data-panel="nuevo editar" data-formulario hidden>
     <div class="cpc-panel-cabecera">
-        <h2 class="h5">Datos del afiliado</h2>
-        <button type="button" class="btn btn-outline-primary cpc-mas" data-limpiar>Nuevo afiliado</button>
+        <h2 class="h5" data-titulo-form data-titulo-nuevo="Nuevo afiliado" data-titulo-editar="Editar afiliado: {etiqueta}">Nuevo afiliado</h2>
     </div>
 
     <form asp-action="Guardar" method="post" enctype="multipart/form-data" id="formulario-afiliado" class="row g-3">
@@ -152,7 +165,8 @@
         <div class="col-sm-6 col-lg-3">
             <label class="form-label" for="f-contrasena">Contraseña</label>
             <input type="password" class="form-control" id="f-contrasena" name="contrasena" autocomplete="new-password" />
-            <div class="form-text">Obligatoria al registrar; al editar, solo si se cambia.</div>
+            <div class="form-text" data-solo-nuevo>Obligatoria: es la contraseña con la que ingresará el afiliado.</div>
+            <div class="form-text" data-solo-editar>Déjela vacía para no cambiarla.</div>
         </div>
         <div class="col-sm-6 col-lg-3">
             <span class="form-label d-block" aria-hidden="true">&nbsp;</span>
@@ -236,25 +250,31 @@
                 </div>
             </div>
         </details>
-        <div class="col-12">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+        <div class="col-12 cpc-acciones">
+            <button type="submit" class="btn btn-primary" data-solo-nuevo>Registrar afiliado</button>
+            <button type="submit" class="btn btn-primary" data-solo-editar>Guardar cambios</button>
+            <button type="button" class="btn btn-outline-secondary" data-pestana="lista">Cancelar</button>
         </div>
-        <div class="col-12">
-            <div class="cpc-zona-peligro">
-                <h2 class="h6 mt-0">Dar de baja</h2>
-                <div class="row g-3 align-items-end">
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="form-label" for="f-baja">Motivo</label>
-                        <select class="form-select" id="f-baja" name="baja"><option></option><option>Renuncia</option><option>Fallecimiento</option></select>
-                    </div>
-                    <div class="col-sm-6 col-lg-3">
-                        <label class="form-label" for="f-fechabaja">Fecha de baja</label>
-                        <input type="date" class="form-control" id="f-fechabaja" name="fechaBaja" max="@hoy" />
-                    </div>
-                    <div class="col-lg-3">
-                        <button type="submit" class="btn btn-outline-danger" asp-action="Baja" formnovalidate>Dar de baja</button>
-                    </div>
-                </div>
+    </form>
+</section>
+
+<section class="cpc-panel" data-panel="baja" hidden>
+    <h2 class="h5" data-titulo-form data-titulo-nuevo="Dar de baja" data-titulo-editar="Dar de baja: {etiqueta}">Dar de baja</h2>
+    <form asp-action="Baja" method="post" class="cpc-zona-peligro">
+        <input type="hidden" id="baja-registro" name="registro" />
+        <p class="mt-0">La baja (renuncia o fallecimiento) deja de sumar aportes desde su fecha y no se deshace desde aquí.</p>
+        <div class="row g-3 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="f-baja">Motivo</label>
+                <select class="form-select" id="f-baja" name="baja" required><option value="">Elija el motivo</option><option>Renuncia</option><option>Fallecimiento</option></select>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="f-fechabaja">Fecha de baja</label>
+                <input type="date" class="form-control" id="f-fechabaja" name="fechaBaja" max="@hoy" required />
+            </div>
+            <div class="col-lg-6 cpc-acciones">
+                <button type="submit" class="btn btn-danger">Confirmar baja</button>
+                <button type="button" class="btn btn-outline-secondary" data-pestana="lista">Cancelar</button>
             </div>
         </div>
     </form>
@@ -262,7 +282,49 @@
 
 @section Scripts {
     <script>
+        // Pestañas: Lista, Nuevo afiliado, Editar y Dar de baja. Nuevo y Editar comparten el formulario.
+        const botonesPestana = document.querySelectorAll("button[data-pestana]");
+        const etiquetaPestana = document.querySelector("[data-etiqueta-pestana]");
+
+        function mostrar(pestana) {
+            document.querySelectorAll("[data-panel]").forEach(panel =>
+                panel.hidden = !panel.dataset.panel.split(" ").includes(pestana));
+            document.querySelectorAll(".cpc-pestanas .nav-link").forEach(boton => {
+                const activa = boton.dataset.pestana === pestana;
+                boton.classList.toggle("active", activa);
+                if (activa) boton.setAttribute("aria-current", "page"); else boton.removeAttribute("aria-current");
+            });
+            document.getElementById("f-contrasena").required = pestana === "nuevo";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        botonesPestana.forEach(boton => boton.addEventListener("click", () => {
+            if (boton.dataset.pestana === "nuevo") {
+                cpcLimpiar();
+                etiquetaPestana.textContent = "";
+            }
+            mostrar(boton.dataset.pestana);
+        }));
+
+        function elegirAfiliado(fila) {
+            document.getElementById("baja-registro").value = fila.dataset.registro;
+            etiquetaPestana.textContent = fila.dataset.registro;
+        }
+
+        document.querySelectorAll("table.seleccionable tbody tr").forEach(fila => fila.addEventListener("click", () => {
+            elegirAfiliado(fila);
+            mostrar("editar");
+        }));
+
+        // Al volver de una búsqueda o de guardar, el afiliado queda elegido y se ve su ficha en la lista.
         const buscado = document.querySelector("tr[data-buscado]");
-        buscado?.click();
+        if (buscado) {
+            cpcElegir(buscado, false);
+            elegirAfiliado(buscado);
+        }
+
+        document.querySelectorAll("[data-ir-a]").forEach(boton => boton.addEventListener("click", () => {
+            if (buscado) mostrar(boton.dataset.irA);
+        }));
     </script>
 }
