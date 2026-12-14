@@ -27,11 +27,13 @@ public class CuentaController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(string registro, string contrasena)
+    public async Task<IActionResult> Login(
+    string registro, string contrasena)
     {
         ViewData["Registro"] = registro;
 
-        var resultado = await _autenticacion.IniciarSesion(registro, contrasena);
+        var resultado = await _autenticacion.IniciarSesion(
+            registro, contrasena);
 
         if (resultado.Usuario == null)
         {
@@ -40,30 +42,38 @@ public class CuentaController : Controller
         }
 
         var usuario = resultado.Usuario;
+        var roles = RolesDelToken.Leer(usuario.Token);
+
+        if (roles.Count == 0)
+        {
+            ViewData["Error"] =
+                "No se pudieron obtener los permisos del usuario.";
+            return View();
+        }
 
         var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-            new(ClaimTypes.Name, usuario.Registro),
-            new("Nombre", usuario.Nombre),
-            new(ClaimTypes.Role, usuario.Rol)
-        };
+    {
+        new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+        new(ClaimTypes.Name, usuario.Registro),
+        new("Nombre", usuario.Nombre)
+    };
 
-        if (usuario.Rol == Roles.Superadministrador)
-        {
-            claims.Add(new Claim(ClaimTypes.Role, Roles.Directorio));
-        }
+        claims.AddRange(roles);
 
         if (usuario.EsTribunal)
         {
             claims.Add(new Claim("EsTribunal", "true"));
         }
 
-
         claims.AddRange(ProxyApi.ClaimsDelToken(usuario));
 
-        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identidad));
+        var identidad = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(identidad));
 
         return RedirectToAction("Index", "Home");
     }
