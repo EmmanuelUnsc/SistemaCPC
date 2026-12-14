@@ -72,23 +72,55 @@ public class ServicioConBitacora : IServicioAjustes, IServicioPagos
         _estadoDeCuenta = estadoDeCuenta;
     }
 
-    public async Task<Ajuste> Registrar(Ajuste ajuste, Afiliado afiliado, string usuario)
+    public async Task<Ajuste> Registrar(
+     Ajuste ajuste, Afiliado afiliado, string usuario)
     {
-        var deudaAnterior = _estadoDeCuenta.Resumir(afiliado).Deuda;
-        var resultado = await _ajustes.Registrar(ajuste, afiliado, usuario);
-        await RegistrarEnBitacora(usuario, $"Ajuste {ajuste.Tipo} ({afiliado.Registro}): {ajuste.Motivo}",
-            deudaAnterior, _estadoDeCuenta.Resumir(afiliado).Deuda);
+        await using var transaccion =
+            await _context.Database.BeginTransactionAsync();
+
+        var deudaAnterior =
+            _estadoDeCuenta.Resumir(afiliado).Deuda;
+
+        var resultado = await _ajustes.Registrar(
+            ajuste, afiliado, usuario);
+
+        await RegistrarEnBitacora(
+            usuario,
+            $"Ajuste {ajuste.Tipo} ({afiliado.Registro}): {ajuste.Motivo}",
+            deudaAnterior,
+            _estadoDeCuenta.Resumir(afiliado).Deuda);
+
+        await transaccion.CommitAsync();
+
         return resultado;
     }
 
-    public async Task<Pago> Corregir(Pago pago, Afiliado afiliado, int mesesCubiertos, string motivo, string usuario)
+    public async Task<Pago> Corregir(
+    Pago pago,
+    Afiliado afiliado,
+    int mesesCubiertos,
+    string motivo,
+    string usuario)
     {
-        var deudaAnterior = _estadoDeCuenta.Resumir(afiliado).Deuda;
+        await using var transaccion =
+            await _context.Database.BeginTransactionAsync();
+
+        var deudaAnterior =
+            _estadoDeCuenta.Resumir(afiliado).Deuda;
+
         var antes = Recibo(pago.Monto, pago.MesesCubiertos);
-        var resultado = await _pagos.Corregir(pago, afiliado, mesesCubiertos, motivo, usuario);
-        await RegistrarEnBitacora(usuario,
+
+        var resultado = await _pagos.Corregir(
+            pago, afiliado, mesesCubiertos, motivo, usuario);
+
+        await RegistrarEnBitacora(
+            usuario,
             $"Corrección del pago {pago.NumeroRecibo} ({afiliado.Registro}): {antes} → {Recibo(pago.Monto, pago.MesesCubiertos)}. Motivo: {motivo}",
-            deudaAnterior, _estadoDeCuenta.Resumir(afiliado).Deuda);
+            deudaAnterior,
+            _estadoDeCuenta.Resumir(afiliado).Deuda);
+
+        await transaccion.CommitAsync();
+
         return resultado;
     }
 
