@@ -101,3 +101,49 @@ document.querySelectorAll("input[data-filtrar]").forEach(campo => {
     campo.addEventListener("input", filtrar);
     filtrar();
 });
+// Evita envíos repetidos de un mismo formulario.
+const formulariosEnviados = new Map();
+
+window.addEventListener("submit", evento => {
+    const formulario = evento.target;
+
+    if (!(formulario instanceof HTMLFormElement)) return;
+    if (evento.defaultPrevented) return;
+
+    if (formulariosEnviados.has(formulario)) {
+        evento.preventDefault();
+        return;
+    }
+
+    const botones = [];
+    formulariosEnviados.set(formulario, botones);
+
+    // Espera a que el navegador procese el botón de envío.
+    setTimeout(() => {
+        if (evento.defaultPrevented) {
+            formulariosEnviados.delete(formulario);
+            return;
+        }
+
+        document.querySelectorAll(
+            "button, input[type='submit'], input[type='image']"
+        ).forEach(boton => {
+            if (boton.form === formulario &&
+                (boton.type === "submit" || boton.type === "image") &&
+                !boton.disabled) {
+
+                botones.push(boton);
+                boton.disabled = true;
+            }
+        });
+    }, 0);
+});
+
+// Restablece los botones al regresar a una página anterior.
+window.addEventListener("pageshow", () => {
+    formulariosEnviados.forEach(botones => {
+        botones.forEach(boton => boton.disabled = false);
+    });
+
+    formulariosEnviados.clear();
+});
