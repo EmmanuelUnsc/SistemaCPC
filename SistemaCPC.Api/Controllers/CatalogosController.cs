@@ -1,3 +1,4 @@
+using SistemaCPC.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -52,7 +53,7 @@ public class CatalogosController : ControllerBase
         return universidad;
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPost("universidades")]
     [EndpointSummary("RF-27: agregar una universidad con su dirección, autoridad y cargo")]
     [ProducesResponseType<UniversidadRespuesta>(StatusCodes.Status201Created)]
@@ -75,7 +76,7 @@ public class CatalogosController : ControllerBase
         return CreatedAtAction(nameof(ObtenerUniversidad), new { id = universidad.Id }, RespuestaUniversidad(universidad, 0));
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut("universidades/{id:int}")]
     [EndpointSummary("RF-27: corregir una universidad (las defensas que la usan muestran el nombre nuevo)")]
     [ProducesResponseType<UniversidadRespuesta>(StatusCodes.Status200OK)]
@@ -105,7 +106,7 @@ public class CatalogosController : ControllerBase
         return RespuestaUniversidad(universidad, await _context.Defensas.CountAsync(d => d.UniversidadId == id));
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpDelete("universidades/{id:int}")]
     [EndpointSummary("RF-27: quitar una universidad del catálogo (solo si ninguna defensa la usa)")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -131,7 +132,7 @@ public class CatalogosController : ControllerBase
         return carrera == null ? NotFound(new ErrorRespuesta("No existe una carrera con ese identificador.")) : carrera;
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPost("carreras")]
     [EndpointSummary("RF-27: agregar una carrera")]
     [ProducesResponseType<CatalogoRespuesta>(StatusCodes.Status201Created)]
@@ -140,7 +141,7 @@ public class CatalogosController : ControllerBase
     public Task<ActionResult<CatalogoRespuesta>> CrearCarrera(CatalogoSolicitud solicitud) =>
         Crear(_context.Carreras, new Carrera { Nombre = solicitud.Nombre.Trim() }, nameof(ObtenerCarrera), "una carrera");
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut("carreras/{id:int}")]
     [EndpointSummary("RF-27: corregir el nombre de una carrera")]
     [ProducesResponseType<CatalogoRespuesta>(StatusCodes.Status200OK)]
@@ -150,7 +151,7 @@ public class CatalogosController : ControllerBase
     public Task<ActionResult<CatalogoRespuesta>> ActualizarCarrera(int id, CatalogoSolicitud solicitud) =>
         Actualizar(_context.Carreras, id, solicitud.Nombre.Trim(), () => _context.Defensas.CountAsync(d => d.CarreraId == id), "una carrera");
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpDelete("carreras/{id:int}")]
     [EndpointSummary("RF-27: quitar una carrera del catálogo (solo si ninguna defensa la usa)")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -176,7 +177,7 @@ public class CatalogosController : ControllerBase
         return modalidad == null ? NotFound(new ErrorRespuesta("No existe una modalidad con ese identificador.")) : modalidad;
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPost("modalidades")]
     [EndpointSummary("RF-27: agregar una modalidad de graduación")]
     [ProducesResponseType<CatalogoRespuesta>(StatusCodes.Status201Created)]
@@ -185,7 +186,7 @@ public class CatalogosController : ControllerBase
     public Task<ActionResult<CatalogoRespuesta>> CrearModalidad(CatalogoSolicitud solicitud) =>
         Crear(_context.Modalidades, new Modalidad { Nombre = solicitud.Nombre.Trim() }, nameof(ObtenerModalidad), "una modalidad");
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut("modalidades/{id:int}")]
     [EndpointSummary("RF-27: corregir el nombre de una modalidad de graduación")]
     [ProducesResponseType<CatalogoRespuesta>(StatusCodes.Status200OK)]
@@ -195,7 +196,7 @@ public class CatalogosController : ControllerBase
     public Task<ActionResult<CatalogoRespuesta>> ActualizarModalidad(int id, CatalogoSolicitud solicitud) =>
         Actualizar(_context.Modalidades, id, solicitud.Nombre.Trim(), () => _context.Defensas.CountAsync(d => d.ModalidadId == id), "una modalidad");
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpDelete("modalidades/{id:int}")]
     [EndpointSummary("RF-27: quitar una modalidad del catálogo (solo si ninguna defensa la usa)")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

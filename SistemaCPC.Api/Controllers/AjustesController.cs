@@ -1,3 +1,4 @@
+using SistemaCPC.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ using SistemaCPC.Api.Servicios;
 
 namespace SistemaCPC.Api.Controllers;
 
-[Authorize(Roles = "Directorio")]
+[Authorize(Roles = Roles.Directorio)]
 [ApiController]
 [Route("api/ajustes")]
 [Produces("application/json")]
@@ -25,7 +26,7 @@ public class AjustesController : ControllerBase
         _ajustes = ajustes;
     }
 
-    [Authorize(Roles = "Superadministrador")]
+    [Authorize(Roles = Roles.Superadministrador)]
     [HttpPost]
     [EndpointSummary("CU-10: registrar un ajuste a la deuda (superadministrador; queda en la bitácora)")]
     [ProducesResponseType<AjusteRespuesta>(StatusCodes.Status200OK)]

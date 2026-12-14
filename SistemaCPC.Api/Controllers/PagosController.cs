@@ -29,7 +29,7 @@ public class PagosController : ControllerBase
         _pagos = pagos;
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut("{numeroRecibo}")]
     [EndpointSummary("CU-05: corregir los meses de un pago (directorio; el monto se recalcula con el precio por mes del propio recibo y queda en la bitácora)")]
     [ProducesResponseType<PagoRespuesta>(StatusCodes.Status200OK)]
@@ -88,7 +88,7 @@ public class PagosController : ControllerBase
         return afiliado.Pagos.OrderByDescending(p => p.Fecha).Select(Respuesta).ToList();
     }
 
-    [Authorize(Roles = "Afiliado")]
+    [Authorize(Roles = Roles.Afiliado)]
     [HttpPost("plataforma")]
     [EndpointSummary("CU-04: pago simulado del afiliado que inició sesión (monto = meses × aporte vigente; con baja, solo hasta saldar su deuda)")]
     [ProducesResponseType<PagoRespuesta>(StatusCodes.Status200OK)]
@@ -100,7 +100,7 @@ public class PagosController : ControllerBase
             new RegistroPagoPlataforma(_context, _parametros));
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPost("oficina")]
     [EndpointSummary("CU-05: registrar el pago de un recibo físico (directorio; monto = meses × aporte vigente; con baja, solo hasta saldar la deuda)")]
     [ProducesResponseType<PagoRespuesta>(StatusCodes.Status200OK)]

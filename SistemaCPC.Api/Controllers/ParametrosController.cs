@@ -1,3 +1,4 @@
+using SistemaCPC.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -31,7 +32,7 @@ public class ParametrosController : ControllerBase
     [ProducesResponseType<ParametrosSistema>(StatusCodes.Status200OK)]
     public ParametrosSistema Obtener() => _parametros;
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut]
     [EndpointSummary("Cambiar los parámetros (directorio; la instancia única se recarga)")]
     [ProducesResponseType<ParametrosSistema>(StatusCodes.Status200OK)]

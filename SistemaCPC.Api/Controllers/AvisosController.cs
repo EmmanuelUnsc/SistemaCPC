@@ -1,3 +1,4 @@
+using SistemaCPC.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +23,7 @@ public class AvisosController : ControllerBase
         _context = context;
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpGet]
     [EndpointSummary("RF-22: todos los avisos, incluidos los vencidos (directorio)")]
     [ProducesResponseType<List<AvisoRespuesta>>(StatusCodes.Status200OK)]
@@ -33,7 +34,7 @@ public class AvisosController : ControllerBase
     [ProducesResponseType<List<AvisoRespuesta>>(StatusCodes.Status200OK)]
     public Task<List<AvisoRespuesta>> ListarVigentes() => Respuestas(_context.Avisos.Where(a => a.FechaVencimiento >= Hoy));
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPost]
     [EndpointSummary("RF-22: publicar un aviso con su fecha de vencimiento")]
     [ProducesResponseType<AvisoRespuesta>(StatusCodes.Status200OK)]
@@ -60,7 +61,7 @@ public class AvisosController : ControllerBase
             aviso.FechaVencimiento, miembro.Nombre));
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpPut("{id:int}")]
     [EndpointSummary("RF-22: editar un aviso")]
     [ProducesResponseType<AvisoRespuesta>(StatusCodes.Status200OK)]
@@ -89,7 +90,7 @@ public class AvisosController : ControllerBase
             aviso.FechaVencimiento, aviso.MiembroDirectorio!.Nombre));
     }
 
-    [Authorize(Roles = "Directorio")]
+    [Authorize(Roles = Roles.Directorio)]
     [HttpDelete("{id:int}")]
     [EndpointSummary("RF-22: retirar un aviso")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

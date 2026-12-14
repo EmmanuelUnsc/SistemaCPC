@@ -36,7 +36,7 @@ public class EmisorToken
 
         if (usuario.Rol == Rol.Superadministrador)
         {
-            claims.Add(new Claim("role", Rol.Directorio.ToString()));
+            claims.Add(new Claim("role", Roles.Directorio));
         }
 
         var vence = DateTime.UtcNow.AddMinutes(_opciones.MinutosDeVida);
@@ -55,6 +55,8 @@ public class EmisorToken
 
 public static class Permisos
 {
-    public static bool PuedeVer(this ClaimsPrincipal usuario, string registro) =>
-        usuario.IsInRole(Rol.Directorio.ToString()) || usuario.Identity?.Name == registro;
+    public static bool PuedeVer(
+        this ClaimsPrincipal usuario, string registro) =>
+        usuario.IsInRole(Roles.Directorio) ||
+        usuario.Identity?.Name == registro;
 }

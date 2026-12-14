@@ -1,3 +1,4 @@
+using SistemaCPC.Api.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaCPC.Api.Configuracion;
@@ -8,7 +9,7 @@ using SistemaCPC.Api.Servicios;
 
 namespace SistemaCPC.Api.Controllers;
 
-[Authorize(Roles = "Directorio")]
+[Authorize(Roles = Roles.Directorio)]
 [ApiController]
 [Route("api/reportes")]
 [Produces("application/json")]
