@@ -101,6 +101,15 @@ document.querySelectorAll("input[data-filtrar]").forEach(campo => {
     campo.addEventListener("input", filtrar);
     filtrar();
 });
+// [data-confirmar]: pide confirmación antes de una acción que no se deshace.
+document.querySelectorAll("[data-confirmar]").forEach(boton => {
+    boton.addEventListener("click", evento => {
+        if (!window.confirm(boton.dataset.confirmar)) {
+            evento.preventDefault();
+        }
+    });
+});
+
 // Evita envíos repetidos de un mismo formulario.
 const formulariosEnviados = new Map();
 
