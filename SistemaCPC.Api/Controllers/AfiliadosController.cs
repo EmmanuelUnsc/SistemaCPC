@@ -20,6 +20,8 @@ public class AfiliadosController : ControllerBase
 {
     private static readonly string[] TiposDeFoto = { "image/jpeg", "image/png" };
     private const int TamanoMaximoFoto = 2 * 1024 * 1024;
+    private static readonly byte[] FirmaJpg = { 0xFF, 0xD8, 0xFF };
+    private static readonly byte[] FirmaPng = { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
 
     private readonly CpcContext _context;
     private readonly EstadoDeCuenta _estadoDeCuenta;
@@ -266,6 +268,20 @@ public class AfiliadosController : ControllerBase
             return BadRequest(new ErrorRespuesta("La foto debe ser JPG o PNG de hasta 2 MB."));
         }
 
+        using var memoria = new MemoryStream();
+        await foto.CopyToAsync(memoria);
+        var datos = memoria.ToArray();
+
+        // El tipo que declara el navegador no basta: se mira el comienzo del archivo.
+        var tipo = datos.AsSpan().StartsWith(FirmaJpg) ? "image/jpeg"
+            : datos.AsSpan().StartsWith(FirmaPng) ? "image/png"
+            : null;
+
+        if (tipo == null)
+        {
+            return BadRequest(new ErrorRespuesta("El archivo no es una imagen JPG o PNG válida."));
+        }
+
         var afiliado = await _context.Afiliados.FirstOrDefaultAsync(a => a.Registro == registro);
 
         if (afiliado == null)
@@ -281,10 +297,8 @@ public class AfiliadosController : ControllerBase
             _context.FotosAfiliados.Add(guardada);
         }
 
-        using var memoria = new MemoryStream();
-        await foto.CopyToAsync(memoria);
-        guardada.Datos = memoria.ToArray();
-        guardada.Tipo = foto.ContentType;
+        guardada.Datos = datos;
+        guardada.Tipo = tipo;
         await _context.SaveChangesAsync();
 
         return NoContent();
