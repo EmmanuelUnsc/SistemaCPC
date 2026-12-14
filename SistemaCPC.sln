@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SistemaCPC.Web", "SistemaCP
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SistemaCPC.Migracion", "SistemaCPC.Migracion\SistemaCPC.Migracion.csproj", "{CBC71735-1FE0-4A76-8E9B-CC41E07EADD4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SistemaCPC.Pruebas", "SistemaCPC.Pruebas\SistemaCPC.Pruebas.csproj", "{22147B94-277C-423D-979F-54446E1D477F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{CBC71735-1FE0-4A76-8E9B-CC41E07EADD4}.Release|x64.Build.0 = Release|Any CPU
 		{CBC71735-1FE0-4A76-8E9B-CC41E07EADD4}.Release|x86.ActiveCfg = Release|Any CPU
 		{CBC71735-1FE0-4A76-8E9B-CC41E07EADD4}.Release|x86.Build.0 = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|x64.Build.0 = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Debug|x86.Build.0 = Debug|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|x64.ActiveCfg = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|x64.Build.0 = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|x86.ActiveCfg = Release|Any CPU
+		{22147B94-277C-423D-979F-54446E1D477F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
