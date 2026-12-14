@@ -35,9 +35,17 @@ public class AfiliadosController : ControllerBase
     [HttpGet]
     [EndpointSummary("CU-06: lista de afiliados con su estado y su deuda")]
     [ProducesResponseType<List<AfiliadoRespuesta>>(StatusCodes.Status200OK)]
-    public async Task<List<AfiliadoRespuesta>> Listar()
+    public Task<List<AfiliadoRespuesta>> Listar() => ListaAsync(ConDatosDeCuenta());
+
+    [HttpGet("tribunales")]
+    [EndpointSummary("CU-07: afiliados habilitados como tribunal y sin baja, con su estado y su deuda")]
+    [ProducesResponseType<List<AfiliadoRespuesta>>(StatusCodes.Status200OK)]
+    public Task<List<AfiliadoRespuesta>> ListarTribunales() =>
+        ListaAsync(ConDatosDeCuenta().Where(a => a.EsTribunal && a.FechaBaja == null));
+
+    private async Task<List<AfiliadoRespuesta>> ListaAsync(IQueryable<Afiliado> consulta)
     {
-        var afiliados = await ConDatosDeCuenta().ToListAsync();
+        var afiliados = await consulta.ToListAsync();
         var conFoto = (await _context.FotosAfiliados.Select(f => f.AfiliadoId).ToListAsync()).ToHashSet();
         return afiliados
             .OrderBy(a => int.TryParse(a.Registro, out var numero) ? numero : int.MaxValue)
