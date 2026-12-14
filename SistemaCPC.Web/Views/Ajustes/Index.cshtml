@@ -1,6 +1,6 @@
 @model PantallaAjustes
 @{
-    var superadministrador = User.IsInRole("Superadministrador");
+    var superadministrador = User.IsInRole(Roles.Superadministrador);
     ViewData["Title"] = superadministrador ? "Registrar ajuste" : "Bitácora";
 }
 

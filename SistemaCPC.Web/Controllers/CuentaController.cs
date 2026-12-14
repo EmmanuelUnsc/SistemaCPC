@@ -1,3 +1,4 @@
+using SistemaCPC.Web.Seguridad;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -48,9 +49,9 @@ public class CuentaController : Controller
             new(ClaimTypes.Role, usuario.Rol)
         };
 
-        if (usuario.Rol == "Superadministrador")
+        if (usuario.Rol == Roles.Superadministrador)
         {
-            claims.Add(new Claim(ClaimTypes.Role, "Directorio"));
+            claims.Add(new Claim(ClaimTypes.Role, Roles.Directorio));
         }
 
         if (usuario.EsTribunal)

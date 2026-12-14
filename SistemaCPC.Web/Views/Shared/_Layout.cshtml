@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -62,7 +62,7 @@
                             <a class="cpc-usuario-enlace" asp-controller="Cuenta" asp-action="Contrasena">Cambiar contraseña</a>
                         </div>
                         <ul class="navbar-nav">
-                            @if (User.IsInRole("Directorio"))
+                            @if (User.IsInRole(Roles.Directorio))
                             {
                                 <li class="nav-item"><a class="@Activa("Afiliados")" asp-controller="Afiliados" asp-action="Index">Afiliados</a></li>
                                 <li class="nav-item"><a class="@Activa("Pagos")" asp-controller="Pagos" asp-action="Index">Pagos</a></li>
@@ -70,9 +70,9 @@
                                 <li class="nav-item"><a class="@Activa("Catalogos")" asp-controller="Catalogos" asp-action="Index">Catálogos</a></li>
                                 <li class="nav-item"><a class="@Activa("Reportes")" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
                                 <li class="nav-item"><a class="@Activa("Avisos")" asp-controller="Avisos" asp-action="Index">Avisos</a></li>
-                                <li class="nav-item"><a class="@Activa("Ajustes")" asp-controller="Ajustes" asp-action="Index">@(User.IsInRole("Superadministrador") ? "Ajustes" : "Bitácora")</a></li>
+                                <li class="nav-item"><a class="@Activa("Ajustes")" asp-controller="Ajustes" asp-action="Index">@(User.IsInRole(Roles.Superadministrador) ? "Ajustes" : "Bitácora")</a></li>
                             }
-                            @if (User.IsInRole("Afiliado"))
+                            @if (User.IsInRole(Roles.Afiliado))
                             {
                                 <li class="nav-item"><a class="@(controlador == "MiCuenta" && accion != "Defensas" ? "nav-link active" : "nav-link")" asp-controller="MiCuenta" asp-action="Index">Mi estado de cuenta</a></li>
                                 @if (User.HasClaim("EsTribunal", "true"))

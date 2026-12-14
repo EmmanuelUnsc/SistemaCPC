@@ -1,3 +1,4 @@
+using SistemaCPC.Web.Seguridad;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ public class HomeController : Controller
     [Authorize]
     public IActionResult Index()
     {
-        if (User.IsInRole("Afiliado"))
+        if (User.IsInRole(Roles.Afiliado))
         {
             return RedirectToAction("Index", "MiCuenta");
         }

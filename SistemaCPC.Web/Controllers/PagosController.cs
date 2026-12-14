@@ -1,3 +1,4 @@
+using SistemaCPC.Web.Seguridad;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaCPC.Web.Models;
@@ -5,7 +6,7 @@ using SistemaCPC.Web.Servicios;
 
 namespace SistemaCPC.Web.Controllers;
 
-[Authorize(Roles = "Directorio")]
+[Authorize(Roles = Roles.Directorio)]
 public class PagosController : Controller
 {
     private readonly ProxyApi _api;
