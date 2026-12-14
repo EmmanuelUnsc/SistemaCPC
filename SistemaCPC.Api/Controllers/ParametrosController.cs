@@ -46,7 +46,7 @@ public class ParametrosController : ControllerBase
             return BadRequest(new ErrorRespuesta("Los valores deben ser positivos; el tope puede ser 0 (sin tope)."));
         }
 
-        var guardados = await _context.Parametros.FirstAsync();
+        var guardados = await _context.Parametros.OrderBy(p => p.Id).FirstAsync();
         var usuario = User.Identity!.Name!;
         AnotarCambio(usuario, "aporte mensual", guardados.AporteMensual, solicitud.AporteMensual);
         AnotarCambio(usuario, "monto por defensa", guardados.MontoPorDefensa, solicitud.MontoPorDefensa);

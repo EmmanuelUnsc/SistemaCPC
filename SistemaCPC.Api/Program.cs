@@ -113,7 +113,7 @@ using (var scope = app.Services.CreateScope())
     {
         DatosIniciales.CargarProduccion(context, builder.Configuration["AdminInicial:Contrasena"]);
     }
-    app.Services.GetRequiredService<ParametrosSistema>().Cargar(context.Parametros.First());
+    app.Services.GetRequiredService<ParametrosSistema>().Cargar(context.Parametros.OrderBy(p => p.Id).First());
 }
 
 if (app.Environment.IsDevelopment())

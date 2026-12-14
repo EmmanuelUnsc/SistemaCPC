@@ -147,7 +147,7 @@ public static class DatosDemo
             context.Usuarios.Add(administrador);
         }
 
-        var parametros = context.Parametros.FirstOrDefault();
+        var parametros = context.Parametros.OrderBy(p => p.Id).FirstOrDefault();
         if (parametros == null)
         {
             parametros = new Parametros();
