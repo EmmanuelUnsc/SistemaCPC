@@ -19,18 +19,18 @@ public class DefensasController : Controller
     public async Task<IActionResult> Index()
     {
         var defensas = await _api.Obtener<List<DefensaDatos>>("api/defensas");
-        var afiliados = await _api.Obtener<List<AfiliadoDatos>>("api/afiliados");
+        var tribunales = await _api.Obtener<List<AfiliadoDatos>>("api/afiliados/tribunales");
         var universidades = await _api.Obtener<List<UniversidadDatos>>("api/catalogos/universidades");
         var carreras = await _api.Obtener<List<CatalogoDatos>>("api/catalogos/carreras");
         var modalidades = await _api.Obtener<List<CatalogoDatos>>("api/catalogos/modalidades");
         var parametros = await _api.Obtener<ParametrosDatos>("api/parametros");
-        ViewData["Error"] = defensas.Error ?? afiliados.Error ?? universidades.Error ?? carreras.Error ?? modalidades.Error
+        ViewData["Error"] = defensas.Error ?? tribunales.Error ?? universidades.Error ?? carreras.Error ?? modalidades.Error
                             ?? parametros.Error;
 
         return View(new PantallaDefensas
         {
             Defensas = defensas.Datos ?? new(),
-            Tribunales = (afiliados.Datos ?? new()).Where(a => a.EsTribunal && a.FechaBaja == null).ToList(),
+            Tribunales = tribunales.Datos ?? new(),
             Universidades = universidades.Datos ?? new(),
             Carreras = carreras.Datos ?? new(),
             Modalidades = modalidades.Datos ?? new(),
