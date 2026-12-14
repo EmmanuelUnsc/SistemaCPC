@@ -4,28 +4,76 @@
 
 <h1>Cambiar contraseña</h1>
 
-@if (ViewData["Error"] != null)
+@if (User.HasClaim("DebeCambiarContrasena", "true"))
 {
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
+    <div class="alert alert-warning" role="alert">
+        Por seguridad, cambie su contraseña inicial antes de continuar.
+    </div>
 }
 
-<form asp-action="Contrasena" method="post" class="cpc-panel cpc-formulario-corto">
-    <div class="mb-3">
-        <label class="form-label" for="contrasena-actual">Contraseña actual</label>
-        <input type="password" class="form-control" id="contrasena-actual" name="contrasenaActual" autocomplete="current-password" required />
+@if (ViewData["Error"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @ViewData["Error"]
     </div>
+}
+
+<form asp-action="Contrasena"
+      method="post"
+      class="cpc-panel cpc-formulario-corto">
+
     <div class="mb-3">
-        <label class="form-label" for="contrasena-nueva">Contraseña nueva</label>
-        <input type="password" class="form-control" id="contrasena-nueva" name="contrasenaNueva" autocomplete="new-password"
-               minlength="6" maxlength="100" aria-describedby="ayuda-contrasena" required />
-        <div class="form-text" id="ayuda-contrasena">Al menos 6 caracteres y distinta de la actual.</div>
+        <label class="form-label" for="contrasena-actual">
+            Contraseña actual
+        </label>
+
+        <input type="password"
+               class="form-control"
+               id="contrasena-actual"
+               name="contrasenaActual"
+               autocomplete="current-password"
+               required />
     </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="contrasena-nueva">
+            Contraseña nueva
+        </label>
+
+        <input type="password"
+               class="form-control"
+               id="contrasena-nueva"
+               name="contrasenaNueva"
+               autocomplete="new-password"
+               minlength="8"
+               maxlength="100"
+               aria-describedby="ayuda-contrasena"
+               required />
+
+        <div class="form-text" id="ayuda-contrasena">
+            Al menos 8 caracteres, una letra y un número.
+            Debe ser distinta de la contraseña actual.
+        </div>
+    </div>
+
     <div class="mb-4">
-        <label class="form-label" for="confirmacion">Repita la contraseña nueva</label>
-        <input type="password" class="form-control" id="confirmacion" name="confirmacion" autocomplete="new-password"
-               minlength="6" maxlength="100" required />
+        <label class="form-label" for="confirmacion">
+            Repita la contraseña nueva
+        </label>
+
+        <input type="password"
+               class="form-control"
+               id="confirmacion"
+               name="confirmacion"
+               autocomplete="new-password"
+               minlength="8"
+               maxlength="100"
+               required />
     </div>
+
     <div class="cpc-acciones">
-        <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        <button type="submit" class="btn btn-primary">
+            Guardar contraseña
+        </button>
     </div>
 </form>

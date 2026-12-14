@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using SistemaCPC.Web.Models;
 using SistemaCPC.Web.Seguridad;
 
+
 namespace SistemaCPC.Web.Servicios;
 
 public record RespuestaApi<T>(T? Datos, string? Error)
@@ -91,7 +92,7 @@ public class ProxyApi
     }
 
     private async Task<string> Renovar(
-    string token, ClaimsPrincipal usuario)
+     string token, ClaimsPrincipal usuario)
     {
         var api = _clientes.CreateClient("Api");
 
@@ -124,7 +125,8 @@ public class ProxyApi
         var claims = usuario.Claims
             .Where(c => c.Type != "Token"
                      && c.Type != "TokenVence"
-                     && c.Type != ClaimTypes.Role)
+                     && c.Type != ClaimTypes.Role
+                     && c.Type != "DebeCambiarContrasena")
             .ToList();
 
         claims.AddRange(ClaimsDelToken(renovado));
@@ -145,13 +147,23 @@ public class ProxyApi
 
         return renovado.Token;
     }
-
-    public static IEnumerable<Claim> ClaimsDelToken(LoginRespuesta respuesta)
+    public static IEnumerable<Claim> ClaimsDelToken(
+    LoginRespuesta respuesta)
     {
         yield return new Claim("Token", respuesta.Token);
+
         yield return new Claim("TokenVence",
-            new DateTimeOffset(DateTime.SpecifyKind(respuesta.Vence, DateTimeKind.Utc)).ToUnixTimeSeconds()
+            new DateTimeOffset(
+                DateTime.SpecifyKind(
+                    respuesta.Vence, DateTimeKind.Utc))
+                .ToUnixTimeSeconds()
                 .ToString(CultureInfo.InvariantCulture));
+
+        if (respuesta.DebeCambiarContrasena)
+        {
+            yield return new Claim(
+                "DebeCambiarContrasena", "true");
+        }
     }
 
     private static async Task<RespuestaApi<T>> Leer<T>(HttpResponseMessage respuesta)

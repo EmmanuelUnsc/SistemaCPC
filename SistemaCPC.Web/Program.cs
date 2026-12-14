@@ -13,7 +13,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews(opciones =>
 {
     opciones.Filters.Add<FiltroErroresApi>();
-    opciones.ModelBinderProviders.Insert(0, new ProveedorBinderDecimal());
+
+    opciones.Filters.Add<FiltroCambioContrasena>();
+
+    opciones.ModelBinderProviders.Insert(
+        0, new ProveedorBinderDecimal());
 });
 
 builder.Services.AddHttpClient("Api", cliente =>

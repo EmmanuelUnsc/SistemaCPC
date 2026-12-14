@@ -74,7 +74,10 @@ public class CuentaController : Controller
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identidad));
-
+        if (usuario.DebeCambiarContrasena)
+        {
+            return RedirectToAction(nameof(Contrasena));
+        }
         return RedirectToAction("Index", "Home");
     }
 
@@ -85,15 +88,52 @@ public class CuentaController : Controller
     }
 
     [Authorize]
-    public IActionResult Contrasena()
-    {
-        return View();
-    }
-
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Contrasena(string contrasenaActual, string contrasenaNueva, string confirmacion)
+    public async Task<IActionResult> Contrasena(
+    string contrasenaActual,
+    string contrasenaNueva,
+    string confirmacion)
+    {
+        var cambio = await _api.Enviar<object>(
+            HttpMethod.Put,
+            "api/auth/contrasena",
+            new
+            {
+                contrasenaActual,
+                contrasenaNueva,
+                confirmacion
+            });
+
+        if (!cambio.Correcta)
+        {
+            ViewData["Error"] = cambio.Error;
+            return View();
+        }
+
+        var claims = HttpContext.User.Claims
+            .Where(c => c.Type != "DebeCambiarContrasena")
+            .ToList();
+
+        var identidad = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var principal = new ClaimsPrincipal(identidad);
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal);
+
+        HttpContext.User = principal;
+
+        TempData["Mensaje"] =
+            "Su contraseña se cambió. La próxima vez ingrese con la contraseña nueva.";
+
+        return RedirectToAction("Index", "Home");
+    }
+    public async Task<IActionResult> contrasena(string contrasenaActual, string contrasenaNueva, string confirmacion)
     {
         var cambio = await _api.Enviar<object>(HttpMethod.Put, "api/auth/contrasena",
             new { contrasenaActual, contrasenaNueva, confirmacion });
