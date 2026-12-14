@@ -6,7 +6,6 @@ using SistemaCPC.Api.Data;
 using SistemaCPC.Api.Dtos;
 using SistemaCPC.Api.Models;
 using SistemaCPC.Api.Seguridad;
-using Microsoft.AspNetCore.RateLimiting;
 
 namespace SistemaCPC.Api.Controllers;
 
@@ -18,14 +17,16 @@ public class AuthController : ControllerBase
     private readonly CpcContext _context;
     private readonly EmisorToken _emisor;
 
-    public AuthController(CpcContext context, EmisorToken emisor)
+    private readonly IntentosDeIngreso _intentos;
+
+    public AuthController(CpcContext context, EmisorToken emisor, IntentosDeIngreso intentos)
     {
         _context = context;
         _emisor = emisor;
+        _intentos = intentos;
     }
 
     [HttpPost("login")]
-    [EnableRateLimiting("inicio-de-sesion")]
     [EndpointSummary("CU-01: iniciar sesión y obtener el token (dura 15 minutos)")]
     [ProducesResponseType<LoginRespuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -33,12 +34,19 @@ public class AuthController : ControllerBase
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<LoginRespuesta>> Login(LoginSolicitud solicitud)
     {
+        if (_intentos.EstaBloqueado(solicitud.Registro))
+        {
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                new ErrorRespuesta("Demasiados intentos. Espere un minuto y vuelva a intentar."));
+        }
+
         var usuario = await _context.Usuarios
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Registro == solicitud.Registro);
 
         if (usuario == null)
         {
+            _intentos.RegistrarFallo(solicitud.Registro);
             return Unauthorized(new ErrorRespuesta("Registro o contraseña incorrectos."));
         }
 
@@ -47,9 +55,11 @@ public class AuthController : ControllerBase
 
         if (resultado == PasswordVerificationResult.Failed)
         {
+            _intentos.RegistrarFallo(solicitud.Registro);
             return Unauthorized(new ErrorRespuesta("Registro o contraseña incorrectos."));
         }
 
+        _intentos.Limpiar(solicitud.Registro);
         return Ok(Respuesta(usuario));
     }
 
