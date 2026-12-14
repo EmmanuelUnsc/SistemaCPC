@@ -23,6 +23,7 @@ builder.Services.AddControllersWithViews(opciones =>
 builder.Services.AddHttpClient("Api", cliente =>
     cliente.BaseAddress = new Uri(builder.Configuration["ApiUrl"]!));
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHealthChecks();
 
 // Las claves que cifran la cookie de sesión se guardan en disco: si la Web se reinicia, nadie pierde la sesión.
 var protector = builder.Services.AddDataProtection()
@@ -84,6 +85,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+app.MapHealthChecks("/salud");
 
 app.MapControllerRoute(
     name: "default",

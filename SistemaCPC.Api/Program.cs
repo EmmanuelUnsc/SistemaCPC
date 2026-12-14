@@ -63,6 +63,7 @@ builder.Services.AddDbContext<CpcContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("CpcConexion"),
         sql => sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 builder.Services.AddScoped<ServicioBitacora>();
+builder.Services.AddHealthChecks().AddDbContextCheck<CpcContext>();
 
 // Patrón Singleton
 builder.Services.AddSingleton<ParametrosSistema>();
@@ -128,6 +129,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/salud");
 
 app.Run();
 public partial class Program
