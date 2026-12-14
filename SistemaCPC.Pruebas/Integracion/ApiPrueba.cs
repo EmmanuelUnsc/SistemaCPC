@@ -7,7 +7,7 @@ using SistemaCPC.Api.Data;
 
 namespace SistemaCPC.Pruebas.Integracion;
 
-public sealed class ApiPruebas : IDisposable
+public class ApiPruebas : IDisposable
 {
     public string NombreBase { get; } =
         $"SistemaCPC_Pruebas_{Guid.NewGuid():N}";
@@ -15,12 +15,16 @@ public sealed class ApiPruebas : IDisposable
     private readonly string cadenaConexion;
     private readonly FabricaApi fabrica;
 
-    public ApiPruebas()
+    public ApiPruebas() : this(1000)
+    {
+    }
+
+    protected ApiPruebas(int intentosPorMinuto)
     {
         cadenaConexion =
             $@"Server=(localdb)\MSSQLLocalDB;Database={NombreBase};Trusted_Connection=True;TrustServerCertificate=True";
 
-        fabrica = new FabricaApi(cadenaConexion);
+        fabrica = new FabricaApi(cadenaConexion, intentosPorMinuto);
     }
 
     public HttpClient CrearCliente()
@@ -55,10 +59,12 @@ public sealed class ApiPruebas : IDisposable
         : WebApplicationFactory<Program>
     {
         private readonly string conexion;
+        private readonly int intentosPorMinuto;
 
-        public FabricaApi(string conexion)
+        public FabricaApi(string conexion, int intentosPorMinuto)
         {
             this.conexion = conexion;
+            this.intentosPorMinuto = intentosPorMinuto;
         }
 
         protected override IHost CreateHost(IHostBuilder builder)
@@ -71,7 +77,8 @@ public sealed class ApiPruebas : IDisposable
                         ["environment"] = "Development",
                         ["ConnectionStrings:CpcConexion"] = conexion,
                         ["DatosDemo"] = "false",
-                        ["InicioDeSesion:IntentosPorMinuto"] = "1000",
+                        ["InicioDeSesion:IntentosPorMinuto"] =
+                            intentosPorMinuto.ToString(),
                         ["Token:Clave"] =
                             Guid.NewGuid().ToString("N") +
                             Guid.NewGuid().ToString("N")
