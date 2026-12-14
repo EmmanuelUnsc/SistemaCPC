@@ -11,15 +11,17 @@ namespace SistemaCPC.Web.Controllers;
 public class CuentaController : Controller
 {
     private readonly IServicioAutenticacion _autenticacion;
-
     private readonly ProxyApi _api;
 
-    public CuentaController(IServicioAutenticacion autenticacion, ProxyApi api)
+    public CuentaController(
+        IServicioAutenticacion autenticacion,
+        ProxyApi api)
     {
         _autenticacion = autenticacion;
         _api = api;
     }
 
+    [HttpGet]
     public IActionResult Login()
     {
         return View();
@@ -28,7 +30,7 @@ public class CuentaController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(
-    string registro, string contrasena)
+        string registro, string contrasena)
     {
         ViewData["Registro"] = registro;
 
@@ -48,15 +50,16 @@ public class CuentaController : Controller
         {
             ViewData["Error"] =
                 "No se pudieron obtener los permisos del usuario.";
+
             return View();
         }
 
         var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
-        new(ClaimTypes.Name, usuario.Registro),
-        new("Nombre", usuario.Nombre)
-    };
+        {
+            new(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
+            new(ClaimTypes.Name, usuario.Registro),
+            new("Nombre", usuario.Nombre)
+        };
 
         claims.AddRange(roles);
 
@@ -74,10 +77,12 @@ public class CuentaController : Controller
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identidad));
+
         if (usuario.DebeCambiarContrasena)
         {
             return RedirectToAction(nameof(Contrasena));
         }
+
         return RedirectToAction("Index", "Home");
     }
 
@@ -88,13 +93,19 @@ public class CuentaController : Controller
     }
 
     [Authorize]
+    [HttpGet]
+    public IActionResult Contrasena()
+    {
+        return View();
+    }
+
     [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Contrasena(
-    string contrasenaActual,
-    string contrasenaNueva,
-    string confirmacion)
+        string contrasenaActual,
+        string contrasenaNueva,
+        string confirmacion)
     {
         var cambio = await _api.Enviar<object>(
             HttpMethod.Put,
@@ -133,26 +144,14 @@ public class CuentaController : Controller
 
         return RedirectToAction("Index", "Home");
     }
-    public async Task<IActionResult> contrasena(string contrasenaActual, string contrasenaNueva, string confirmacion)
-    {
-        var cambio = await _api.Enviar<object>(HttpMethod.Put, "api/auth/contrasena",
-            new { contrasenaActual, contrasenaNueva, confirmacion });
-
-        if (!cambio.Correcta)
-        {
-            ViewData["Error"] = cambio.Error;
-            return View();
-        }
-
-        TempData["Mensaje"] = "Su contraseña se cambió. La próxima vez ingrese con la contraseña nueva.";
-        return RedirectToAction(nameof(Contrasena));
-    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignOutAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme);
+
         return RedirectToAction(nameof(Login));
     }
 }
