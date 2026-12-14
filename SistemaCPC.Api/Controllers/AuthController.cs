@@ -100,7 +100,11 @@ public class AuthController : ControllerBase
             return BadRequest(new ErrorRespuesta("La contraseña nueva debe ser distinta de la actual."));
         }
 
-        usuario.ContrasenaCifrada = hasher.HashPassword(usuario, solicitud.ContrasenaNueva);
+        usuario.ContrasenaCifrada = hasher.HashPassword(
+      usuario, solicitud.ContrasenaNueva);
+
+        usuario.DebeCambiarContrasena = false;
+
         await _context.SaveChangesAsync();
 
         return Ok(new MensajeRespuesta("La contraseña se cambió correctamente."));
@@ -114,14 +118,19 @@ public class AuthController : ControllerBase
         {
             Id = usuario.Id,
             Registro = usuario.Registro,
+
             Nombre = usuario switch
             {
                 Afiliado a => a.Nombre,
                 MiembroDirectorio m => m.Nombre,
                 _ => usuario.Registro
             },
+
             Rol = usuario.Rol.ToString(),
             EsTribunal = usuario is Afiliado { EsTribunal: true },
+
+            DebeCambiarContrasena = usuario.DebeCambiarContrasena,
+
             Token = token.Token,
             Vence = token.Vence
         };

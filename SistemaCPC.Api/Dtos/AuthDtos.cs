@@ -17,11 +17,16 @@ public class CambioContrasenaSolicitud
     public string ContrasenaActual { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La contraseña nueva es obligatoria.")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "La contraseña nueva debe tener entre 6 y 100 caracteres.")]
+    [StringLength(100, MinimumLength = 8,
+        ErrorMessage = "La contraseña nueva debe tener entre 8 y 100 caracteres.")]
+    [RegularExpression(
+        @"(?s)\A(?=.*\p{L})(?=.*\p{Nd}).+\z",
+        ErrorMessage = "La contraseña nueva debe contener al menos una letra y un número.")]
     public string ContrasenaNueva { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "La confirmación de la contraseña es obligatoria.")]
-    [Compare(nameof(ContrasenaNueva), ErrorMessage = "La confirmación no coincide con la contraseña nueva.")]
+    [Compare(nameof(ContrasenaNueva),
+        ErrorMessage = "La confirmación no coincide con la contraseña nueva.")]
     public string Confirmacion { get; set; } = string.Empty;
 }
 
@@ -34,6 +39,7 @@ public class LoginRespuesta
     public string Nombre { get; set; } = string.Empty;
     public string Rol { get; set; } = string.Empty;
     public bool EsTribunal { get; set; }
+    public bool DebeCambiarContrasena { get; set; }
     public string Token { get; set; } = string.Empty;
     public DateTime Vence { get; set; }
 }
