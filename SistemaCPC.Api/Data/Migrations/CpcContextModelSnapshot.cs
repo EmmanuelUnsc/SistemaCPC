@@ -420,6 +420,9 @@ namespace SistemaCPC.Api.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<bool>("DebeCambiarContrasena")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Registro")
                         .IsRequired()
                         .HasMaxLength(20)

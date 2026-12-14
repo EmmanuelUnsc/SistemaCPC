@@ -22,6 +22,8 @@ public abstract class Usuario
     public string ContrasenaCifrada { get; set; } = string.Empty;
 
     public Rol Rol { get; set; }
+
+    public bool DebeCambiarContrasena { get; set; } = false;
 }
 
 public class Afiliado : Usuario

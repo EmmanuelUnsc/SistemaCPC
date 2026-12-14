@@ -114,8 +114,10 @@ public class AfiliadosController : ControllerBase
             Rol = Rol.Afiliado,
             Nombre = solicitud.Nombre.Trim(),
             Carnet = (solicitud.Carnet ?? string.Empty).Trim(),
-            FechaAfiliacion = solicitud.FechaAfiliacion.Value, FechaInicioCobro = solicitud.FechaInicioCobro.Value,
-            EsTribunal = solicitud.EsTribunal
+            FechaAfiliacion = solicitud.FechaAfiliacion.Value,
+            FechaInicioCobro = solicitud.FechaInicioCobro.Value,
+            EsTribunal = solicitud.EsTribunal,
+            DebeCambiarContrasena = true
         };
         CopiarDatosAdicionales(afiliado, solicitud);
         afiliado.ContrasenaCifrada = new PasswordHasher<Usuario>().HashPassword(afiliado, solicitud.Contrasena);
@@ -162,7 +164,10 @@ public class AfiliadosController : ControllerBase
 
         if (!string.IsNullOrEmpty(solicitud.Contrasena))
         {
-            afiliado.ContrasenaCifrada = new PasswordHasher<Usuario>().HashPassword(afiliado, solicitud.Contrasena);
+            afiliado.ContrasenaCifrada = new PasswordHasher<Usuario>()
+                .HashPassword(afiliado, solicitud.Contrasena);
+
+            afiliado.DebeCambiarContrasena = true;
         }
 
         if (afiliado.FechaInicioCobro != cobroAnterior)

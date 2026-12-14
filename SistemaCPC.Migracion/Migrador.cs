@@ -370,7 +370,14 @@ public class Migrador
             return (Afiliado: a, Clave: numero);
         }).ToList();
 
-        Parallel.ForEach(claves, c => c.Afiliado.ContrasenaCifrada = new PasswordHasher<Usuario>().HashPassword(c.Afiliado, c.Clave));
+        Parallel.ForEach(claves, c =>
+        {
+            c.Afiliado.ContrasenaCifrada =
+                new PasswordHasher<Usuario>()
+                    .HashPassword(c.Afiliado, c.Clave);
+
+            c.Afiliado.DebeCambiarContrasena = true;
+        });
 
         foreach (var registro in sinCarnet)
         {
