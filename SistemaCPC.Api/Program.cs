@@ -87,6 +87,8 @@ builder.Services.AddScoped<IServicioPagos>(sp => sp.GetRequiredService<ServicioC
 builder.Services.AddScoped<IExportador, ExportadorExcel>();
 
 var app = builder.Build();
+
+// X-Content-Type-Options: el navegador no adivina el tipo de los archivos.
 app.Use(async (contexto, siguiente) =>
 {
     contexto.Response.OnStarting(() =>
@@ -132,6 +134,8 @@ app.MapControllers();
 app.MapHealthChecks("/salud");
 
 app.Run();
+
+// Las pruebas de integración necesitan la clase Program visible.
 public partial class Program
 {
 }

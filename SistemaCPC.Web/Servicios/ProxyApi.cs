@@ -7,10 +7,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using SistemaCPC.Web.Models;
 using SistemaCPC.Web.Seguridad;
 
-
 namespace SistemaCPC.Web.Servicios;
 
-public record RespuestaApi<T>(T? Datos, string? Error)
+public record RespuestaApi<T>(T? Datos, string? Error, Dictionary<string, string>? ErroresPorCampo = null)
 {
     public bool Correcta => Error == null;
 }
@@ -91,8 +90,7 @@ public class ProxyApi
         return api;
     }
 
-    private async Task<string> Renovar(
-     string token, ClaimsPrincipal usuario)
+    private async Task<string> Renovar(string token, ClaimsPrincipal usuario)
     {
         var api = _clientes.CreateClient("Api");
 
@@ -147,8 +145,8 @@ public class ProxyApi
 
         return renovado.Token;
     }
-    public static IEnumerable<Claim> ClaimsDelToken(
-    LoginRespuesta respuesta)
+
+    public static IEnumerable<Claim> ClaimsDelToken(LoginRespuesta respuesta)
     {
         yield return new Claim("Token", respuesta.Token);
 
@@ -180,8 +178,8 @@ public class ProxyApi
 
         if (!respuesta.IsSuccessStatusCode)
         {
-            var error = await LeerMensaje(respuesta);
-            return new RespuestaApi<T>(default, error ?? "La API no pudo completar la solicitud.");
+            var (error, campos) = await LeerError(respuesta);
+            return new RespuestaApi<T>(default, error ?? "La API no pudo completar la solicitud.", campos);
         }
 
         if (respuesta.StatusCode == HttpStatusCode.NoContent || typeof(T) == typeof(object))
@@ -192,7 +190,8 @@ public class ProxyApi
         return new RespuestaApi<T>(await respuesta.Content.ReadFromJsonAsync<T>(), null);
     }
 
-    private static async Task<string?> LeerMensaje(HttpResponseMessage respuesta)
+    // La API rechaza con { mensaje, campo } (reglas) o con { errors: { Campo: [mensajes] } } (validación).
+    private static async Task<(string? Error, Dictionary<string, string>? Campos)> LeerError(HttpResponseMessage respuesta)
     {
         try
         {
@@ -200,20 +199,24 @@ public class ProxyApi
 
             if (cuerpo.TryGetProperty("mensaje", out var mensaje))
             {
-                return mensaje.GetString();
+                var texto = mensaje.GetString();
+                return cuerpo.TryGetProperty("campo", out var campo) && campo.GetString() is { } nombre && texto != null
+                    ? (texto, new() { [nombre] = texto })
+                    : (texto, null);
             }
 
             if (cuerpo.TryGetProperty("errors", out var errores))
             {
-                return string.Join(" ", errores.EnumerateObject()
-                    .SelectMany(e => e.Value.EnumerateArray().Select(m => m.GetString())));
+                var campos = errores.EnumerateObject()
+                    .ToDictionary(e => e.Name, e => string.Join(" ", e.Value.EnumerateArray().Select(m => m.GetString())));
+                return (string.Join(" ", campos.Values), campos);
             }
 
-            return null;
+            return (null, null);
         }
         catch (Exception)
         {
-            return null;
+            return (null, null);
         }
     }
 }

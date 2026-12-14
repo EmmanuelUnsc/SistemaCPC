@@ -23,18 +23,7 @@
 
 @if (Model.Afiliado is { } afiliado)
 {
-    <dl class="cpc-ficha">
-        <div><dt>Afiliado</dt><dd>@afiliado.Nombre (@afiliado.Registro)</dd></div>
-        <div><dt>Estado</dt><dd><span class="badge @Formato.ColorEstado(afiliado.Estado)">@afiliado.Estado</span></dd></div>
-        @if (afiliado.Deuda < 0)
-        {
-            <div><dt>Saldo a favor</dt><dd class="cpc-positivo">@Formato.Bs(-afiliado.Deuda)</dd></div>
-        }
-        else
-        {
-            <div><dt>Deuda</dt><dd>@Formato.Bs(afiliado.Deuda)</dd></div>
-        }
-    </dl>
+    <partial name="_FichaAfiliado" model="@(new FichaAfiliado(afiliado.Deuda, $"{afiliado.Nombre} ({afiliado.Registro})", afiliado.Estado))" />
 
     @if (afiliado.Estado is "Renunciado" or "Fallecido")
     {
@@ -53,7 +42,7 @@
                     <div class="row g-3">
                         <div class="col-6">
                             <label class="form-label" for="f-recibo">Número de recibo</label>
-                            <input class="form-control" id="f-recibo" name="numeroRecibo" required data-solo-al-crear />
+                            <input class="form-control" id="f-recibo" name="numeroRecibo" maxlength="20" required data-solo-al-crear />
                         </div>
                         <div class="col-6">
                             <label class="form-label" for="f-fecha">Fecha</label>

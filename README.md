@@ -23,13 +23,14 @@ y los reportes del directorio.
 | Proyecto | Qué es | Dirección |
 |---|---|---|
 | `SistemaCPC.Api` | Web API REST en ASP.NET Core con Entity Framework Core y SQL Server | http://localhost:5100 (Swagger en `/swagger`) |
-| `SistemaCPC.Web` | Pantallas en ASP.NET Core MVC con Bootstrap; llama a la API. Está en el repositorio, pero no forma parte de la entrega de la API | http://localhost:5210 |
+| `SistemaCPC.Web` | Pantallas en ASP.NET Core MVC con Bootstrap; llama a la API | http://localhost:5210 |
 | `SistemaCPC.Migracion` | Programa de consola que carga el Excel del Colegio (RF-21) y compara los saldos con el Excel (RNF-05). Escribe solo en la base `SistemaCPC_Real`: se niega a usar cualquier otra | — |
+| `SistemaCPC.Pruebas` | Pruebas automáticas con xUnit: reglas de negocio y API completa | — |
 
 Dentro de `SistemaCPC.Api`: `Models/` (entidades), `Dtos/` (datos de entrada y salida), `Data/` (contexto de EF Core,
 datos de prueba y migraciones), `Controllers/`, `Servicios/` (estado de cuenta, registro de pagos y ajustes con bitácora),
 `Reportes/` (reportes y exportación a Excel), `Validaciones/` (reglas para registrar una defensa), `Configuracion/`
-(parámetros del sistema) y `Seguridad/` (token de acceso).
+(parámetros del sistema) y `Seguridad/` (token de acceso, roles y control de intentos de ingreso).
 
 ## Configuración local
 
@@ -77,7 +78,7 @@ Para empezar de cero: `dotnet ef database drop --project SistemaCPC.Api` y volve
 
 ### 5. Ejecutar y abrir Swagger
 
-Solo la API (lo que lleva la entrega). Desde la terminal, en la carpeta que contiene `SistemaCPC.Api`:
+Solo la API. Desde la terminal, en la carpeta que contiene `SistemaCPC.Api`:
 
 ```
 dotnet run --project SistemaCPC.Api --launch-profile http
@@ -87,7 +88,7 @@ O con Visual Studio: abrir `SistemaCPC.Api/SistemaCPC.Api.csproj` y presionar In
 
 - Swagger: http://localhost:5100/swagger
 
-Con el repositorio completo, también se pueden levantar la API y la Web juntas: en Visual Studio, abrir `SistemaCPC.sln`,
+Para levantar la API y la Web juntas: en Visual Studio, abrir `SistemaCPC.sln`,
 elegir el perfil **API + Web** (archivo `SistemaCPC.slnLaunch`) y presionar Iniciar; o desde la terminal, en dos ventanas:
 
 ```
@@ -155,6 +156,60 @@ dotnet run --project SistemaCPC.Web --launch-profile http
 | 33 | 33 | Tribunal con observación (acta pendiente): aviso RF-26 por la observación |
 | 36 | 36 | Tribunal inactivo (debe Bs 245, 7 meses) y con observación: aviso RF-26 de inactivo y de la observación |
 
+### 8. Pruebas automáticas
+
+```
+dotnet test SistemaCPC.sln
+```
+
+- **Unitarias**: deuda, estados, bajas, pagos, saldo del tribunal, validación de defensas, bitácora y reporte de
+  defensas. Usan SQLite en memoria y no necesitan instalar nada.
+- **De integración** (`Categoria=Integracion`): levantan la API completa contra una base temporal en LocalDB, que se borra
+  al terminar. Comprueban permisos, códigos de respuesta, contraseñas, límite de intentos, foto y tribunales.
+- Solo las unitarias: `dotnet test SistemaCPC.sln --filter "Categoria!=Integracion"`. Son las que corre GitHub Actions en
+  cada push a `main` (`.github/workflows/compilar-y-probar.yml`).
+
+## Despliegue
+
+Los scripts de la carpeta `despliegue/` instalan el sistema en un equipo con Windows, .NET 10 y SQL Server Express
+(instancia `.\SQLEXPRESS01`; otra se indica con `-Servidor`).
+
+1. **Publicar** la API y la Web en `C:\SistemaCPC` (con los sitios detenidos):
+
+   ```
+   powershell -ExecutionPolicy Bypass -File despliegue\publicar.ps1
+   ```
+
+2. **Arrancar** un sitio. La Web queda en esa ventana y `Ctrl+C` detiene las dos partes:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File despliegue\iniciar.ps1 -Sitio Demo
+   ```
+
+| Sitio | Base | API | Web | Uso |
+|---|---|---|---|---|
+| `Demo` | `SistemaCPC_Demo` (datos ficticios) | http://localhost:8100 | http://localhost:8200 | Demostración; es el único que se publica por internet |
+| `Real` | `SistemaCPC_Real` (datos del Colegio) | http://localhost:8101 | http://localhost:8201 | Solo en el equipo del Colegio |
+
+`iniciar.ps1` prepara las variables de producción; ninguna queda en el repositorio:
+
+| Variable | Qué es |
+|---|---|
+| `ConnectionStrings__CpcConexion` | Cadena de conexión a SQL Server |
+| `Token__Clave` | Clave que firma los tokens. El script genera una por sitio la primera vez; sin una clave propia la API no arranca |
+| `AdminInicial__Contrasena` | Contraseña del superadministrador; solo hace falta si la base está vacía |
+| `ApiUrl` | Dirección de la API que usa la Web |
+| `ClavesDeSesion` | Carpeta con las claves que cifran la sesión: si la Web se reinicia, nadie pierde la suya |
+
+En modo Producción no hay Swagger ni se cargan los usuarios de prueba, y el registro guarda solo advertencias y errores.
+
+**Acceso por HTTPS y PWA en el celular**: con el sitio Demo en marcha, `cloudflared tunnel --url http://localhost:8200`
+muestra una dirección `https://….trycloudflare.com`. Desde ahí el celular puede instalar la aplicación. La dirección cambia
+cada vez que se abre el túnel.
+
+**Monitoreo**: `/salud`, en la API y en la Web, responde `Healthy` sin pedir sesión. El de la API también comprueba la base
+de datos y responde 503 si no está disponible.
+
 ## Usuarios de prueba
 
 Son inventados. No cargar datos reales del Excel del Colegio.
@@ -172,11 +227,14 @@ Todas las rutas, salvo el inicio de sesión, piden el token que devuelve `POST /
 (encabezado `Authorization: Bearer <token>`). El token dura 15 minutos y se renueva con `POST /api/auth/renovar`.
 Un afiliado solo puede ver su propia información (RF-02).
 
+Cuando una regla rechaza la solicitud, la respuesta es `{ "mensaje": "…", "campo": "NumeroOficio" }`; `campo` aparece solo
+si el error es de un dato en particular. Los datos inválidos responden 400 con los errores por campo en `errors`.
+
 | Método | Ruta | Caso de uso | Quién | Patrón |
 |---|---|---|---|---|
-| POST | `/api/auth/login` | CU-01 Iniciar sesión (devuelve el token) | Todos | |
+| POST | `/api/auth/login` | CU-01 Iniciar sesión (devuelve el token; 429 por un minuto después de 5 intentos fallidos con el mismo registro) | Todos | |
 | POST | `/api/auth/renovar` | Renovar el token antes de que venza | Con sesión | |
-| PUT | `/api/auth/contrasena` | CU-01 Cambiar la contraseña (actual, nueva de 6 o más caracteres y confirmación) | Con sesión | |
+| PUT | `/api/auth/contrasena` | CU-01 Cambiar la contraseña (actual, nueva de 8 o más caracteres con letras y números, y confirmación) | Con sesión | |
 | GET | `/api/parametros` | Parámetros de los cálculos | Con sesión | Singleton |
 | PUT | `/api/parametros` | Cambiar los parámetros | Directorio | Singleton |
 | GET | `/api/estado-cuenta/{registro}` | CU-02 Consultar estado de cuenta (meses adeudados por año) | El afiliado o el directorio | Facade |
@@ -186,13 +244,14 @@ Un afiliado solo puede ver su propia información (RF-02).
 | POST | `/api/pagos/oficina` | CU-05 Registrar el pago de un recibo físico (monto = meses × aporte; prefijo P- reservado; un afiliado con baja paga solo hasta su deuda) | Directorio | Factory Method |
 | PUT | `/api/pagos/{numeroRecibo}` | CU-05 Corregir los meses de un pago: el monto se recalcula con el precio por mes del propio recibo y la bitácora guarda el antes y el después | Directorio | Decorator |
 | GET | `/api/afiliados` | CU-06 Gestionar afiliados (lista con estado y deuda) | Directorio | |
+| GET | `/api/afiliados/tribunales` | CU-07 Tribunales habilitados y sin baja, para registrar defensas | Directorio | |
 | GET | `/api/afiliados/{registro}` | CU-06 Ver un afiliado | Directorio | |
 | GET | `/api/afiliados/{registro}/pagos` | Pagos de un afiliado (recurso relacionado) | Directorio | |
 | POST | `/api/afiliados` | CU-06 Registrar afiliado (con contraseña inicial; responde 201 con `Location`) | Directorio | |
 | PUT | `/api/afiliados/{registro}` | CU-06 Actualizar afiliado | Directorio | |
 | DELETE | `/api/afiliados/{registro}` | CU-06 Eliminar un afiliado cargado por error (204; 404 si no existe; 409 si tiene pagos, defensas o ajustes) | Directorio | |
 | POST | `/api/afiliados/{registro}/baja` | CU-06 Registrar baja (RF-25) | Directorio | |
-| PUT / GET | `/api/afiliados/{registro}/foto` | CU-06 Guardar y ver la foto (JPG o PNG, hasta 2 MB) | Directorio | |
+| PUT / GET | `/api/afiliados/{registro}/foto` | CU-06 Guardar y ver la foto (JPG o PNG comprobado por su contenido, hasta 2 MB) | Directorio | |
 | GET | `/api/reportes/defensas?desde=&hasta=` | CU-09 Defensas del período (400 si `desde` es posterior a `hasta`; también en el Excel) | Directorio | Builder |
 | GET | `/api/reportes/estados` | CU-09 Afiliados por estado | Directorio | Builder |
 | GET | `/api/reportes/matriz` | CU-09 Matriz de afiliados | Directorio | Builder |
@@ -225,7 +284,7 @@ Los patrones elegidos en las dinámicas de Ingeniería de Software. Cada clase e
 | Factory Method | `SistemaCPC.Api/Servicios/RegistroDePago.cs` | CU-04 y CU-05 |
 | Builder | `SistemaCPC.Api/Reportes/ConstructorReporte.cs` | CU-09 |
 | Facade | `SistemaCPC.Api/Servicios/EstadoDeCuenta.cs` (también la usan los reportes) | CU-02 y CU-03 |
-| Proxy | En `SistemaCPC.Web` (repositorio, no en la entrega de la API): `SistemaCPC.Web/Servicios/ServicioAutenticacion.cs` (inicio de sesión) y `SistemaCPC.Web/Servicios/ProxyApi.cs` (el resto: agrega el token y lo renueva) | CU-01 y cada caso de uso que la Web conecta a la API |
+| Proxy | `SistemaCPC.Web/Servicios/ServicioAutenticacion.cs` (inicio de sesión) y `SistemaCPC.Web/Servicios/ProxyApi.cs` (el resto: agrega el token y lo renueva) | CU-01 y cada caso de uso que la Web conecta a la API |
 | Decorator | `SistemaCPC.Api/Servicios/ServicioAjustes.cs` (`ServicioConBitacora`) | CU-10 y la corrección de pagos de CU-05 |
 | Adapter | `SistemaCPC.Api/Reportes/ExportadorExcel.cs` (ClosedXML) | CU-09 |
 | Chain of Responsibility | `SistemaCPC.Api/Validaciones/ValidadorDefensa.cs` | CU-07 |
@@ -276,4 +335,7 @@ observación) y en el pago (detalle y universidad). El número de oficio de la d
     (RF-13), aviso del tope mensual (RF-34) y cambio de contraseña para todos los roles.
   - Pagos: el monto se calcula con los meses y no se edita; un afiliado con baja paga solo hasta saldar su deuda.
   - Aplicación web instalable (RF-35): manifiesto, íconos y service worker con página sin conexión. En localhost se
-    instala desde Chrome o Edge; en un celular real hace falta publicarla con HTTPS.
+    instala desde Chrome o Edge; en un celular real hace falta publicarla con HTTPS (ver Despliegue).
+  - Sprint 4: cambio obligatorio de la contraseña inicial, límite de intentos de ingreso por usuario, bitácora en la misma
+    transacción que el cambio, protección contra el doble envío, confirmación antes de las acciones que no se deshacen,
+    errores junto al campo sin perder lo escrito, pruebas automáticas, integración continua y despliegue.

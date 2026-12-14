@@ -16,7 +16,6 @@ public class AuthController : ControllerBase
 {
     private readonly CpcContext _context;
     private readonly EmisorToken _emisor;
-
     private readonly IntentosDeIngreso _intentos;
 
     public AuthController(CpcContext context, EmisorToken emisor, IntentosDeIngreso intentos)
@@ -102,19 +101,16 @@ public class AuthController : ControllerBase
         if (hasher.VerifyHashedPassword(usuario, usuario.ContrasenaCifrada, solicitud.ContrasenaActual)
             == PasswordVerificationResult.Failed)
         {
-            return BadRequest(new ErrorRespuesta("La contraseña actual no es correcta."));
+            return BadRequest(new ErrorRespuesta("La contraseña actual no es correcta.", nameof(solicitud.ContrasenaActual)));
         }
 
         if (solicitud.ContrasenaNueva == solicitud.ContrasenaActual)
         {
-            return BadRequest(new ErrorRespuesta("La contraseña nueva debe ser distinta de la actual."));
+            return BadRequest(new ErrorRespuesta("La contraseña nueva debe ser distinta de la actual.", nameof(solicitud.ContrasenaNueva)));
         }
 
-        usuario.ContrasenaCifrada = hasher.HashPassword(
-      usuario, solicitud.ContrasenaNueva);
-
+        usuario.ContrasenaCifrada = hasher.HashPassword(usuario, solicitud.ContrasenaNueva);
         usuario.DebeCambiarContrasena = false;
-
         await _context.SaveChangesAsync();
 
         return Ok(new MensajeRespuesta("La contraseña se cambió correctamente."));

@@ -5,7 +5,7 @@ using SistemaCPC.Api.Dtos;
 
 namespace SistemaCPC.Api.Validaciones;
 
-public record ErrorDefensa(string Mensaje, bool EsConflicto = false);
+public record ErrorDefensa(string Mensaje, string Campo, bool EsConflicto = false);
 
 // Patrón Chain of Responsibility
 public abstract class ValidadorDefensa
@@ -46,17 +46,17 @@ public class ValidadorCatalogos : ValidadorDefensa
     {
         if (!await _context.Universidades.AnyAsync(u => u.Id == s.UniversidadId))
         {
-            return new ErrorDefensa("La universidad elegida no está en el catálogo.");
+            return new ErrorDefensa("La universidad elegida no está en el catálogo.", nameof(s.UniversidadId));
         }
 
         if (s.CarreraId != null && !await _context.Carreras.AnyAsync(c => c.Id == s.CarreraId))
         {
-            return new ErrorDefensa("La carrera elegida no está en el catálogo.");
+            return new ErrorDefensa("La carrera elegida no está en el catálogo.", nameof(s.CarreraId));
         }
 
         if (s.ModalidadId != null && !await _context.Modalidades.AnyAsync(m => m.Id == s.ModalidadId))
         {
-            return new ErrorDefensa("La modalidad elegida no está en el catálogo.");
+            return new ErrorDefensa("La modalidad elegida no está en el catálogo.", nameof(s.ModalidadId));
         }
 
         return null;
@@ -77,7 +77,7 @@ public class ValidadorOficioUnico : ValidadorDefensa
     protected override async Task<ErrorDefensa?> Revisar(SolicitudDefensa s)
     {
         var existe = await _context.Defensas.AnyAsync(d => d.NumeroOficio == s.NumeroOficio && d.Id != _defensaQueSeCorrige);
-        return existe ? new ErrorDefensa("Ese número de oficio ya fue registrado.", EsConflicto: true) : null;
+        return existe ? new ErrorDefensa("Ese número de oficio ya fue registrado.", nameof(s.NumeroOficio), EsConflicto: true) : null;
     }
 }
 
@@ -94,7 +94,7 @@ public class ValidadorTribunalHabilitado : ValidadorDefensa
     {
         var habilitado = await _context.Afiliados.AnyAsync(a =>
             a.Registro == s.RegistroTribunal && a.EsTribunal && a.FechaBaja == null);
-        return habilitado ? null : new ErrorDefensa("El tribunal no existe o no está habilitado.");
+        return habilitado ? null : new ErrorDefensa("El tribunal no existe o no está habilitado.", nameof(s.RegistroTribunal));
     }
 }
 

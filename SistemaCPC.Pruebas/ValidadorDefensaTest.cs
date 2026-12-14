@@ -81,6 +81,7 @@ public class ValidadorDefensaTest : IDisposable
 
         Assert.NotNull(resultado);
         Assert.Contains("no está en el catálogo", resultado.Mensaje);
+        Assert.Equal("UniversidadId", resultado.Campo);
         Assert.False(resultado.EsConflicto);
     }
 
@@ -117,6 +118,7 @@ public class ValidadorDefensaTest : IDisposable
         Assert.NotNull(resultado);
         Assert.True(resultado.EsConflicto);
         Assert.Contains("ya fue registrado", resultado.Mensaje);
+        Assert.Equal("NumeroOficio", resultado.Campo);
     }
 
     [Fact]
@@ -139,6 +141,7 @@ public class ValidadorDefensaTest : IDisposable
 
         Assert.NotNull(resultado);
         Assert.Contains("no está habilitado", resultado.Mensaje);
+        Assert.Equal("RegistroTribunal", resultado.Campo);
         Assert.False(resultado.EsConflicto);
     }
 

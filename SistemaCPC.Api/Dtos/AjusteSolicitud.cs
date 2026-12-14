@@ -15,10 +15,7 @@ public class AjusteSolicitud
     public decimal Monto { get; set; }
 
     [Required(ErrorMessage = "El motivo es obligatorio.")]
-    [StringLength(300, ErrorMessage = "El motivo tiene como máximo 300 caracteres.")]
+    // 200 y no los 300 de la tabla: la bitácora guarda el motivo junto con el tipo y el registro, en 300 caracteres.
+    [StringLength(200, ErrorMessage = "El motivo tiene como máximo 200 caracteres.")]
     public string Motivo { get; set; } = string.Empty;
 }
-
-public record AjusteRespuesta(string Tipo, decimal Monto, string Motivo, DateOnly Fecha);
-
-public record RegistroBitacoraRespuesta(DateTime Fecha, string Usuario, string Motivo, decimal ValorAnterior, decimal ValorNuevo);

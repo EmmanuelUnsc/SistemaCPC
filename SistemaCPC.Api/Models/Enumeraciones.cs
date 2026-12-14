@@ -19,3 +19,10 @@ public enum OrigenPago
     Plataforma,
     Oficina
 }
+
+public enum Rol
+{
+    Afiliado,
+    Directorio,
+    Superadministrador
+}

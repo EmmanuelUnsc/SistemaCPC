@@ -37,11 +37,6 @@ public class PagosController : ControllerBase
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagoRespuesta>> Corregir(string numeroRecibo, CorreccionPagoSolicitud solicitud)
     {
-        if (solicitud.MesesCubiertos < 1 || string.IsNullOrWhiteSpace(solicitud.Motivo))
-        {
-            return BadRequest(new ErrorRespuesta("Los meses y el motivo son obligatorios."));
-        }
-
         var pago = await _context.Pagos.FirstOrDefaultAsync(p => p.NumeroRecibo == numeroRecibo);
 
         if (pago == null)
@@ -113,22 +108,22 @@ public class PagosController : ControllerBase
 
         if (numeroRecibo.Length == 0)
         {
-            return BadRequest(new ErrorRespuesta("El número de recibo es obligatorio."));
+            return BadRequest(new ErrorRespuesta("El número de recibo es obligatorio.", nameof(solicitud.NumeroRecibo)));
         }
 
         if (numeroRecibo.Replace(" ", string.Empty).StartsWith("P-", StringComparison.OrdinalIgnoreCase))
         {
-            return BadRequest(new ErrorRespuesta("Los recibos que empiezan con «P-» son de la plataforma; escriba el número del recibo físico."));
+            return BadRequest(new ErrorRespuesta("Los recibos que empiezan con «P-» son de la plataforma; escriba el número del recibo físico.", nameof(solicitud.NumeroRecibo)));
         }
 
         if (solicitud.Fecha > DateOnly.FromDateTime(DateTime.Today))
         {
-            return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy."));
+            return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy.", nameof(solicitud.Fecha)));
         }
 
         if (await _context.Pagos.AnyAsync(p => p.NumeroRecibo == numeroRecibo))
         {
-            return Conflict(new ErrorRespuesta("Ese número de recibo ya fue registrado."));
+            return Conflict(new ErrorRespuesta("Ese número de recibo ya fue registrado.", nameof(solicitud.NumeroRecibo)));
         }
 
         return await Registrar(solicitud.Registro, solicitud.MesesCubiertos,

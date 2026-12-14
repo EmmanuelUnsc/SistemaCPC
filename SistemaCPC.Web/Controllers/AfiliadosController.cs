@@ -54,8 +54,6 @@ public class AfiliadosController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Guardar(FormularioAfiliado formulario)
     {
-      
-
         var editar = formulario.Modo == "editar";
         var registro = editar ? formulario.RegistroOriginal : formulario.Registro;
 
@@ -84,28 +82,28 @@ public class AfiliadosController : Controller
         };
 
         var guardado = editar
-            ? await _api.Enviar<AfiliadoDatos>(HttpMethod.Put, $"api/afiliados/{registro}", datos)
+            ? await _api.Enviar<AfiliadoDatos>(HttpMethod.Put, $"api/afiliados/{Uri.EscapeDataString(registro)}", datos)
             : await _api.Enviar<AfiliadoDatos>(HttpMethod.Post, "api/afiliados", datos);
 
         if (!guardado.Correcta)
         {
-            TempData["Error"] = guardado.Error;
-            return RedirectToAction(nameof(Index));
+            FormularioRechazado.Conservar(this, guardado, editar ? "editar" : "nuevo");
+            return RedirectToAction(nameof(Index), new { registro = editar ? registro : null });
         }
 
         if (formulario.Foto is { Length: > 0 })
         {
-            var foto = await _api.EnviarArchivo($"api/afiliados/{registro}/foto", "foto", formulario.Foto);
+            var foto = await _api.EnviarArchivo($"api/afiliados/{Uri.EscapeDataString(registro)}/foto", "foto", formulario.Foto);
 
             if (!foto.Correcta)
             {
                 TempData["Error"] = $"Los datos se guardaron, pero la foto no: {foto.Error}";
-                return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index), new { registro });
             }
         }
 
         TempData["Mensaje"] = editar
-                       ? $"Afiliado {registro} actualizado."
+            ? $"Afiliado {registro} actualizado."
             : $"Afiliado {registro} registrado; ya puede iniciar sesión con su contraseña inicial.";
         return RedirectToAction(nameof(Index), new { registro });
     }
@@ -120,7 +118,7 @@ public class AfiliadosController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var baja = await _api.Enviar<AfiliadoDatos>(HttpMethod.Post, $"api/afiliados/{formulario.Registro}/baja",
+        var baja = await _api.Enviar<AfiliadoDatos>(HttpMethod.Post, $"api/afiliados/{Uri.EscapeDataString(formulario.Registro)}/baja",
             new { motivo = formulario.Baja ?? string.Empty, fecha = formulario.FechaBaja });
 
         if (baja.Correcta)
@@ -129,7 +127,7 @@ public class AfiliadosController : Controller
         }
         else
         {
-            TempData["Error"] = baja.Error;
+            FormularioRechazado.Conservar(this, baja, "baja", nombres: new() { ["Motivo"] = "baja", ["Fecha"] = "fechaBaja" });
         }
 
         return RedirectToAction(nameof(Index), new { registro = formulario.Registro });
@@ -138,7 +136,7 @@ public class AfiliadosController : Controller
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Foto(string id)
     {
-        var foto = await _api.ObtenerArchivo($"api/afiliados/{id}/foto");
+        var foto = await _api.ObtenerArchivo($"api/afiliados/{Uri.EscapeDataString(id)}/foto");
         return foto == null ? NotFound() : File(foto.Value.Datos, foto.Value.Tipo);
     }
 }

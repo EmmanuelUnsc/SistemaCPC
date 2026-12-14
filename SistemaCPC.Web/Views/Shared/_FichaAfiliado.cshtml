@@ -1,0 +1,28 @@
+@model FichaAfiliado
+
+<dl class="cpc-ficha">
+    @if (Model.Afiliado != null)
+    {
+        <div><dt>Afiliado</dt><dd>@Model.Afiliado</dd></div>
+    }
+    @if (Model.Estado != null)
+    {
+        <div><dt>Estado</dt><dd><span class="badge @Formato.ColorEstado(Model.Estado)">@Model.Estado</span></dd></div>
+    }
+    @if (Model.Deuda < 0)
+    {
+        <div><dt>Saldo a favor</dt><dd class="cpc-positivo">@Formato.Bs(-Model.Deuda)</dd></div>
+    }
+    else
+    {
+        <div><dt>Deuda</dt><dd>@Formato.Bs(Model.Deuda)@(Model.MesesAdeudados is { } meses ? $" ({meses} {(meses == 1 ? "mes" : "meses")})" : "")</dd></div>
+    }
+    @if (Model.Tribunal != null)
+    {
+        <div><dt>Tribunal</dt><dd>@Model.Tribunal</dd></div>
+    }
+    @if (Model.AporteMensual is { } aporte)
+    {
+        <div><dt>Aporte mensual</dt><dd>@Formato.Bs(aporte)</dd></div>
+    }
+</dl>

@@ -102,6 +102,11 @@
         @RenderBody()
     </main>
 
+    @if (TempData["FormularioRechazado"] is string rechazado)
+    {
+        <script type="application/json" id="formulario-rechazado">@Html.Raw(rechazado)</script>
+    }
+
     @if (conSesion)
     {
         <footer class="cpc-pie">

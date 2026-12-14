@@ -101,6 +101,68 @@ document.querySelectorAll("input[data-filtrar]").forEach(campo => {
     campo.addEventListener("input", filtrar);
     filtrar();
 });
+
+// Si la API rechazó el formulario (FormularioRechazado.cs), vuelve a la pestaña y a la fila que se estaban usando,
+// repone lo escrito y muestra cada error debajo de su campo.
+function cpcRestaurar({ accion, pestana, clave, valor, campos, errores }) {
+    if (pestana) {
+        document.querySelector(`[data-pestana="${pestana}"]`)?.click();
+    }
+
+    if (clave && valor) {
+        [...document.querySelectorAll("table.seleccionable tbody tr")]
+            .find(fila => fila.dataset[clave] === valor)?.click();
+    }
+
+    const ruta = direccion => new URL(direccion, location.href).pathname.toLowerCase();
+    const formulario = [...document.forms].find(f => f.method === "post" &&
+        (ruta(f.getAttribute("action") || "") === accion.toLowerCase() ||
+            [...f.querySelectorAll("[formaction]")].some(b => ruta(b.getAttribute("formaction")) === accion.toLowerCase())));
+    if (!formulario) return;
+
+    for (const control of formulario.elements) {
+        if (!control.name || ["hidden", "file", "password", "submit", "button"].includes(control.type)) continue;
+        if (control.type === "checkbox") {
+            control.checked = control.name in campos;
+        } else if (control.name in campos) {
+            control.value = campos[control.name];
+            control.dispatchEvent(new Event("input", { bubbles: true }));
+            control.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    }
+
+    Object.entries(errores).forEach(([nombre, mensaje]) => {
+        const control = [...formulario.elements].find(c => c.name === nombre && c.type !== "hidden");
+        if (!control) return;
+        const aviso = document.createElement("div");
+        aviso.className = "invalid-feedback";
+        aviso.id = "error-" + nombre;
+        aviso.textContent = mensaje;
+        control.after(aviso);
+        control.classList.add("is-invalid");
+        control.setAttribute("aria-invalid", "true");
+        control.setAttribute("aria-describedby", aviso.id);
+        control.closest("details")?.setAttribute("open", "");
+        control.addEventListener("input", () => {
+            control.classList.remove("is-invalid");
+            control.removeAttribute("aria-invalid");
+            aviso.remove();
+        }, { once: true });
+    });
+
+    const primero = formulario.querySelector(".is-invalid");
+    if (primero) {
+        primero.focus({ preventScroll: true });
+        setTimeout(() => primero.scrollIntoView({ block: "center" }), 0);
+    }
+}
+
+// Se espera a que termine de cargar la página, porque cada pantalla agrega sus propias pestañas.
+document.addEventListener("DOMContentLoaded", () => {
+    const rechazado = document.getElementById("formulario-rechazado");
+    if (rechazado) cpcRestaurar(JSON.parse(rechazado.textContent));
+});
+
 // [data-confirmar]: pide confirmación antes de una acción que no se deshace.
 document.querySelectorAll("[data-confirmar]").forEach(boton => {
     boton.addEventListener("click", evento => {

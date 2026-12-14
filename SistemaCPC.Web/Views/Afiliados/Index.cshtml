@@ -45,19 +45,11 @@
 @if (ficha != null)
 {
     <section aria-label="Ficha resumida del afiliado">
-        <dl class="cpc-ficha">
-            <div><dt>Afiliado</dt><dd>@ficha.Nombre (@ficha.Registro)</dd></div>
-            <div><dt>Estado</dt><dd><span class="badge @Formato.ColorEstado(ficha.Estado)">@ficha.Estado</span></dd></div>
-            @if (ficha.Deuda < 0)
-            {
-                <div><dt>Saldo a favor</dt><dd class="cpc-positivo">@Formato.Bs(-ficha.Deuda)</dd></div>
-            }
-            else
-            {
-                <div><dt>Deuda</dt><dd>@Formato.Bs(ficha.Deuda) (@ficha.MesesAdeudados meses)</dd></div>
-            }
-            <div><dt>Tribunal</dt><dd>@(ficha.EsTribunal && ficha.FechaBaja == null ? "Habilitado" : "No habilitado")@(ficha.EsTribunal && ficha.Estado == "Inactivo" ? " (inactivo: no es nominable)" : "")</dd></div>
-        </dl>
+        @{
+            var tribunal = !ficha.EsTribunal || ficha.FechaBaja != null ? "No habilitado"
+                : ficha.Estado == "Inactivo" ? "Habilitado (inactivo: no es nominable)" : "Habilitado";
+        }
+        <partial name="_FichaAfiliado" model="@(new FichaAfiliado(ficha.Deuda, $"{ficha.Nombre} ({ficha.Registro})", ficha.Estado, ficha.MesesAdeudados, tribunal))" />
         <div class="cpc-acciones mb-3">
             <button type="button" class="btn btn-sm btn-outline-primary" data-ir-a="editar">Editar este afiliado</button>
             <button type="button" class="btn btn-sm btn-outline-danger" data-ir-a="baja">Darlo de baja</button>
@@ -144,15 +136,15 @@
         <input type="hidden" id="f-original" name="registroOriginal" />
         <div class="col-sm-6 col-lg-3">
             <label class="form-label" for="f-registro">Registro</label>
-            <input class="form-control" id="f-registro" name="registro" required data-solo-al-crear />
+            <input class="form-control" id="f-registro" name="registro" maxlength="20" required data-solo-al-crear />
         </div>
         <div class="col-sm-6 col-lg-6">
             <label class="form-label" for="f-nombre">Nombre completo</label>
-            <input class="form-control" id="f-nombre" name="nombre" required />
+            <input class="form-control" id="f-nombre" name="nombre" maxlength="120" required />
         </div>
         <div class="col-sm-6 col-lg-3">
             <label class="form-label" for="f-carnet">Carnet</label>
-            <input class="form-control" id="f-carnet" name="carnet" />
+            <input class="form-control" id="f-carnet" name="carnet" maxlength="20" />
         </div>
         <div class="col-sm-6 col-lg-3">
             <label class="form-label" for="f-afiliacion">Fecha de afiliación</label>
@@ -164,7 +156,7 @@
         </div>
         <div class="col-sm-6 col-lg-3">
             <label class="form-label" for="f-contrasena">Contraseña</label>
-            <input type="password" class="form-control" id="f-contrasena" name="contrasena" autocomplete="new-password" />
+            <input type="password" class="form-control" id="f-contrasena" name="contrasena" maxlength="100" autocomplete="new-password" />
             <div class="form-text" data-solo-nuevo>Obligatoria: es la contraseña con la que ingresará el afiliado.</div>
             <div class="form-text" data-solo-editar>Déjela vacía para no cambiarla.</div>
         </div>

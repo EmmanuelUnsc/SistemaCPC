@@ -15,6 +15,3 @@ public class AvisoSolicitud
     [Required(ErrorMessage = "La fecha de vencimiento es obligatoria.")]
     public DateOnly? FechaVencimiento { get; set; }
 }
-
-public record AvisoRespuesta(int Id, string Titulo, string Mensaje, DateOnly FechaPublicacion, DateOnly FechaVencimiento,
-    string PublicadoPor);

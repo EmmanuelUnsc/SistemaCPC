@@ -44,18 +44,6 @@ public class DefensasController : Controller
     {
         var id = formulario.Id;
 
-        if (formulario.Fecha == null)
-        {
-            TempData["Error"] = "La fecha de la defensa es obligatoria.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        if (formulario.UniversidadId == null)
-        {
-            TempData["Error"] = "Elija la universidad de la defensa.";
-            return RedirectToAction(nameof(Index));
-        }
-
         var datos = new
         {
             numeroOficio = (formulario.NumeroOficio ?? string.Empty).Trim(),
@@ -79,7 +67,7 @@ public class DefensasController : Controller
 
         if (!guardada.Correcta)
         {
-            TempData["Error"] = guardada.Error;
+            FormularioRechazado.Conservar(this, guardada, id is > 0 ? "corregir" : "registrar", "id", id?.ToString());
             return RedirectToAction(nameof(Index));
         }
 
@@ -131,7 +119,7 @@ public class DefensasController : Controller
         }
         else
         {
-            TempData["Error"] = recibo.Error;
+            FormularioRechazado.Conservar(this, recibo, clave: "id", valor: id.ToString());
         }
 
         return RedirectToAction(nameof(Pago));

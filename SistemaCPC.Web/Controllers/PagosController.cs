@@ -22,13 +22,13 @@ public class PagosController : Controller
 
         if (!string.IsNullOrWhiteSpace(registro))
         {
-            var estado = await _api.Obtener<EstadoCuenta>($"api/estado-cuenta/{registro}");
+            var estado = await _api.Obtener<EstadoCuenta>($"api/estado-cuenta/{Uri.EscapeDataString(registro)}");
             pantalla.Afiliado = estado.Datos;
             ViewData["Error"] = estado.Error;
 
             if (estado.Correcta)
             {
-                pantalla.Pagos = (await _api.Obtener<List<PagoRegistrado>>($"api/pagos/{registro}")).Datos ?? new();
+                pantalla.Pagos = (await _api.Obtener<List<PagoRegistrado>>($"api/pagos/{Uri.EscapeDataString(registro)}")).Datos ?? new();
             }
         }
 
@@ -43,7 +43,15 @@ public class PagosController : Controller
         var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Post, "api/pagos/oficina",
             new { registro, numeroRecibo, fecha, mesesCubiertos, detalle, universidad });
 
-        Avisar(pago.Error, pago.Correcta ? $"Pago {pago.Datos!.NumeroRecibo} registrado por {Formato.Bs(pago.Datos.Monto)}." : null);
+        if (pago.Correcta)
+        {
+            TempData["Mensaje"] = $"Pago {pago.Datos!.NumeroRecibo} registrado por {Formato.Bs(pago.Datos.Monto)}.";
+        }
+        else
+        {
+            FormularioRechazado.Conservar(this, pago);
+        }
+
         return RedirectToAction(nameof(Index), new { registro });
     }
 
@@ -55,21 +63,16 @@ public class PagosController : Controller
         var pago = await _api.Enviar<PagoRegistrado>(HttpMethod.Put, $"api/pagos/{Uri.EscapeDataString(numeroRecibo)}",
             new { mesesCubiertos, motivo = motivo ?? string.Empty, detalle, universidad });
 
-        Avisar(pago.Error, pago.Correcta
-            ? $"Pago {numeroRecibo} corregido: {pago.Datos!.MesesCubiertos} meses por {Formato.Bs(pago.Datos.Monto)}; la corrección quedó en la bitácora."
-            : null);
-        return RedirectToAction(nameof(Index), new { registro });
-    }
-
-    private void Avisar(string? error, string? mensaje)
-    {
-        if (error != null)
+        if (pago.Correcta)
         {
-            TempData["Error"] = error;
+            TempData["Mensaje"] = $"Pago {numeroRecibo} corregido: {pago.Datos!.MesesCubiertos} meses por " +
+                                  $"{Formato.Bs(pago.Datos.Monto)}; la corrección quedó en la bitácora.";
         }
         else
         {
-            TempData["Mensaje"] = mensaje;
+            FormularioRechazado.Conservar(this, pago, clave: "recibo", valor: numeroRecibo);
         }
+
+        return RedirectToAction(nameof(Index), new { registro });
     }
 }

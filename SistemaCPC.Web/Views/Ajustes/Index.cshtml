@@ -34,10 +34,7 @@ else
 
 @if (superadministrador && Model.Afiliado is { } afiliado)
 {
-    <dl class="cpc-ficha">
-        <div><dt>Afiliado</dt><dd>@afiliado.Nombre (@afiliado.Registro)</dd></div>
-        <div><dt>Deuda</dt><dd>@Formato.Bs(afiliado.Deuda)</dd></div>
-    </dl>
+    <partial name="_FichaAfiliado" model="@(new FichaAfiliado(afiliado.Deuda, $"{afiliado.Nombre} ({afiliado.Registro})"))" />
 
     <section class="cpc-panel">
         <h2 class="h6">Nuevo ajuste</h2>
@@ -54,7 +51,7 @@ else
             </div>
             <div class="col-lg-7">
                 <label class="form-label" for="motivo">Motivo (obligatorio)</label>
-                <textarea class="form-control" id="motivo" name="motivo" rows="3" required></textarea>
+                <textarea class="form-control" id="motivo" name="motivo" rows="3" maxlength="200" required></textarea>
             </div>
             <div class="col-12">
                 <p class="cpc-ayuda mt-0 mb-3">El ajuste queda en la bitácora con usuario, fecha y valores.</p>

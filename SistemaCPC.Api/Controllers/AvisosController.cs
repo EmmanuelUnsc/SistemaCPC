@@ -43,7 +43,7 @@ public class AvisosController : ControllerBase
     {
         if (solicitud.FechaVencimiento < Hoy)
         {
-            return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy."));
+            return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy.", nameof(solicitud.FechaVencimiento)));
         }
 
         var miembro = await _context.Usuarios.OfType<MiembroDirectorio>()
@@ -78,7 +78,7 @@ public class AvisosController : ControllerBase
 
         if (solicitud.FechaVencimiento < Hoy)
         {
-            return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy."));
+            return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy.", nameof(solicitud.FechaVencimiento)));
         }
 
         aviso.Titulo = solicitud.Titulo.Trim();

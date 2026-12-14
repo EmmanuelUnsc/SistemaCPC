@@ -73,7 +73,8 @@ public class DefensasController : ControllerBase
 
         if (error != null)
         {
-            return error.EsConflicto ? Conflict(new ErrorRespuesta(error.Mensaje)) : BadRequest(new ErrorRespuesta(error.Mensaje));
+            var respuesta = new ErrorRespuesta(error.Mensaje, error.Campo);
+            return error.EsConflicto ? Conflict(respuesta) : BadRequest(respuesta);
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
@@ -103,7 +104,7 @@ public class DefensasController : ControllerBase
 
         if (defensa.Estado == EstadoDefensa.Pagada && defensa.Afiliado!.Registro != solicitud.RegistroTribunal)
         {
-            return Conflict(new ErrorRespuesta("La defensa ya está pagada: no se puede cambiar el tribunal."));
+            return Conflict(new ErrorRespuesta("La defensa ya está pagada: no se puede cambiar el tribunal.", nameof(solicitud.RegistroTribunal)));
         }
 
         solicitud.NumeroOficio = solicitud.NumeroOficio.Trim();
@@ -111,7 +112,8 @@ public class DefensasController : ControllerBase
 
         if (error != null)
         {
-            return error.EsConflicto ? Conflict(new ErrorRespuesta(error.Mensaje)) : BadRequest(new ErrorRespuesta(error.Mensaje));
+            var respuesta = new ErrorRespuesta(error.Mensaje, error.Campo);
+            return error.EsConflicto ? Conflict(respuesta) : BadRequest(respuesta);
         }
 
         var tribunal = await TribunalConCuenta(solicitud.RegistroTribunal);
@@ -145,7 +147,7 @@ public class DefensasController : ControllerBase
 
         if (solicitud.Fecha > DateOnly.FromDateTime(DateTime.Today))
         {
-            return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy."));
+            return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy.", nameof(solicitud.Fecha)));
         }
 
         var tribunal = defensa.Afiliado!;

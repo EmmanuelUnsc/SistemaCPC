@@ -22,7 +22,7 @@ public class AjustesController : Controller
 
         if (!string.IsNullOrWhiteSpace(registro))
         {
-            var estado = await _api.Obtener<EstadoCuenta>($"api/estado-cuenta/{registro}");
+            var estado = await _api.Obtener<EstadoCuenta>($"api/estado-cuenta/{Uri.EscapeDataString(registro)}");
             pantalla.Afiliado = estado.Datos;
             ViewData["Error"] = estado.Error;
         }
@@ -45,7 +45,7 @@ public class AjustesController : Controller
         }
         else
         {
-            TempData["Error"] = ajuste.Error;
+            FormularioRechazado.Conservar(this, ajuste);
         }
 
         return RedirectToAction(nameof(Index), new { registro });

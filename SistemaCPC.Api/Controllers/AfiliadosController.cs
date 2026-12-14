@@ -101,21 +101,21 @@ public class AfiliadosController : ControllerBase
     {
         if (string.IsNullOrEmpty(solicitud.Contrasena))
         {
-            return BadRequest(new ErrorRespuesta("La contraseña inicial es obligatoria al registrar un afiliado."));
+            return BadRequest(new ErrorRespuesta("La contraseña inicial es obligatoria al registrar un afiliado.", nameof(solicitud.Contrasena)));
         }
 
         var error = ValidarFechas(solicitud.FechaAfiliacion!.Value, solicitud.FechaInicioCobro!.Value);
 
         if (error != null)
         {
-            return BadRequest(new ErrorRespuesta(error));
+            return BadRequest(error);
         }
 
         var registro = solicitud.Registro.Trim();
 
         if (await _context.Usuarios.AnyAsync(u => u.Registro == registro))
         {
-            return Conflict(new ErrorRespuesta("Ya existe un usuario con ese número de registro."));
+            return Conflict(new ErrorRespuesta("Ya existe un usuario con ese número de registro.", nameof(solicitud.Registro)));
         }
 
         var afiliado = new Afiliado
@@ -158,7 +158,7 @@ public class AfiliadosController : ControllerBase
 
             if (error != null)
             {
-                return BadRequest(new ErrorRespuesta(error));
+                return BadRequest(error);
             }
         }
 
@@ -243,7 +243,7 @@ public class AfiliadosController : ControllerBase
 
         if (fecha < afiliado.FechaAfiliacion || fecha > Hoy)
         {
-            return BadRequest(new ErrorRespuesta("La fecha de baja debe estar entre la afiliación y hoy."));
+            return BadRequest(new ErrorRespuesta("La fecha de baja debe estar entre la afiliación y hoy.", nameof(solicitud.Fecha)));
         }
 
         var deudaAnterior = _estadoDeCuenta.Resumir(afiliado).Deuda;
@@ -261,9 +261,9 @@ public class AfiliadosController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GuardarFoto(string registro, IFormFile foto)
+    public async Task<IActionResult> GuardarFoto(string registro, IFormFile? foto)
     {
-        if (!TiposDeFoto.Contains(foto.ContentType) || foto.Length > TamanoMaximoFoto)
+        if (foto == null || !TiposDeFoto.Contains(foto.ContentType) || foto.Length > TamanoMaximoFoto)
         {
             return BadRequest(new ErrorRespuesta("La foto debe ser JPG o PNG de hasta 2 MB."));
         }
@@ -323,15 +323,17 @@ public class AfiliadosController : ControllerBase
 
     private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
 
-    private static string? ValidarFechas(DateOnly afiliacion, DateOnly inicioCobro)
+    private static ErrorRespuesta? ValidarFechas(DateOnly afiliacion, DateOnly inicioCobro)
     {
         if (afiliacion > Hoy)
         {
-            return "La fecha de afiliación no puede ser posterior a hoy.";
+            return new ErrorRespuesta("La fecha de afiliación no puede ser posterior a hoy.", nameof(AfiliadoSolicitud.FechaAfiliacion));
         }
 
         var mesDeAfiliacion = new DateOnly(afiliacion.Year, afiliacion.Month, 1);
-        return inicioCobro < mesDeAfiliacion ? "El inicio de cobro no puede ser anterior a la fecha de afiliación." : null;
+        return inicioCobro < mesDeAfiliacion
+            ? new ErrorRespuesta("El inicio de cobro no puede ser anterior a la fecha de afiliación.", nameof(AfiliadoSolicitud.FechaInicioCobro))
+            : null;
     }
 
     private static void CopiarDatosAdicionales(Afiliado afiliado, DatosAdicionalesAfiliado datos)

@@ -65,7 +65,7 @@ public class CatalogosController : ControllerBase
 
         if (await NombreRepetido(_context.Universidades, nombre, null))
         {
-            return Conflict(new ErrorRespuesta("Ya existe una universidad con ese nombre."));
+            return Conflict(new ErrorRespuesta("Ya existe una universidad con ese nombre.", nameof(solicitud.Nombre)));
         }
 
         var universidad = new Universidad { Nombre = nombre };
@@ -96,7 +96,7 @@ public class CatalogosController : ControllerBase
 
         if (await NombreRepetido(_context.Universidades, nombre, id))
         {
-            return Conflict(new ErrorRespuesta("Ya existe una universidad con ese nombre."));
+            return Conflict(new ErrorRespuesta("Ya existe una universidad con ese nombre.", nameof(solicitud.Nombre)));
         }
 
         universidad.Nombre = nombre;
@@ -213,7 +213,7 @@ public class CatalogosController : ControllerBase
     {
         if (await NombreRepetido(elementos, elemento.Nombre, null))
         {
-            return Conflict(new ErrorRespuesta($"Ya existe {cual} con ese nombre."));
+            return Conflict(new ErrorRespuesta($"Ya existe {cual} con ese nombre.", nameof(CatalogoSolicitud.Nombre)));
         }
 
         elementos.Add(elemento);
@@ -234,7 +234,7 @@ public class CatalogosController : ControllerBase
 
         if (await NombreRepetido(elementos, nombre, id))
         {
-            return Conflict(new ErrorRespuesta($"Ya existe {cual} con ese nombre."));
+            return Conflict(new ErrorRespuesta($"Ya existe {cual} con ese nombre.", nameof(CatalogoSolicitud.Nombre)));
         }
 
         elemento.Nombre = nombre;

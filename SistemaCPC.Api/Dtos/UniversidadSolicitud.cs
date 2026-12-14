@@ -17,14 +17,3 @@ public class UniversidadSolicitud
     [StringLength(120, ErrorMessage = "El cargo tiene como máximo 120 caracteres.")]
     public string? Cargo { get; set; }
 }
-
-public class CatalogoSolicitud
-{
-    [Required(ErrorMessage = "El nombre es obligatorio.")]
-    [StringLength(100, ErrorMessage = "El nombre tiene como máximo 100 caracteres.")]
-    public string Nombre { get; set; } = string.Empty;
-}
-
-public record UniversidadRespuesta(int Id, string Nombre, string? Direccion, string? Autoridad, string? Cargo, int Defensas);
-
-public record CatalogoRespuesta(int Id, string Nombre, int Defensas);

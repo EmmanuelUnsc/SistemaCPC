@@ -73,7 +73,7 @@ public class CatalogosController : Controller
         }
         else
         {
-            TempData["Error"] = guardado.Error;
+            FormularioRechazado.Conservar(this, guardado, clave: "id", valor: id?.ToString());
         }
 
         return RedirectToAction(nameof(Index), new { tipo });

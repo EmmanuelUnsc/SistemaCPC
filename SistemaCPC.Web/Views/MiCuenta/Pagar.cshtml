@@ -17,11 +17,7 @@
 
 @if (Model != null)
 {
-    <dl class="cpc-ficha">
-        <div><dt>Deuda actual</dt><dd>@Formato.Bs(Model.Deuda)</dd></div>
-        <div><dt>Meses adeudados</dt><dd>@Model.MesesAdeudados</dd></div>
-        <div><dt>Aporte mensual</dt><dd>@Formato.Bs(Model.AporteMensual)</dd></div>
-    </dl>
+    <partial name="_FichaAfiliado" model="@(new FichaAfiliado(Model.Deuda, MesesAdeudados: Model.MesesAdeudados, AporteMensual: Model.AporteMensual))" />
 
     @if (conBaja)
     {

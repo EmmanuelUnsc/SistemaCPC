@@ -1,0 +1,30 @@
+name: Compilar y probar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar paquetes
+        run: dotnet restore SistemaCPC.sln
+
+      - name: Compilar
+        run: dotnet build SistemaCPC.sln --configuration Release --no-restore
+
+      # Las pruebas de integración necesitan SQL Server LocalDB, que solo existe en Windows.
+      - name: Pruebas unitarias
+        run: dotnet test SistemaCPC.sln --configuration Release --no-build --filter "Categoria!=Integracion"

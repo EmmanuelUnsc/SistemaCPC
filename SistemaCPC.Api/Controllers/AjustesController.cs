@@ -34,9 +34,9 @@ public class AjustesController : ControllerBase
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AjusteRespuesta>> Registrar(AjusteSolicitud solicitud)
     {
-        if (string.IsNullOrWhiteSpace(solicitud.Tipo) || string.IsNullOrWhiteSpace(solicitud.Motivo) || solicitud.Monto == 0)
+        if (solicitud.Monto == 0)
         {
-            return BadRequest(new ErrorRespuesta("El tipo, el monto y el motivo son obligatorios."));
+            return BadRequest(new ErrorRespuesta("El monto es obligatorio y no puede ser 0.", nameof(solicitud.Monto)));
         }
 
         var superadministrador = await _context.Usuarios.OfType<Superadministrador>()
