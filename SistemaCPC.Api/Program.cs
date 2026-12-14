@@ -7,6 +7,9 @@ using SistemaCPC.Api.Data;
 using SistemaCPC.Api.Reportes;
 using SistemaCPC.Api.Seguridad;
 using SistemaCPC.Api.Servicios;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
+using SistemaCPC.Api.Dtos;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +59,34 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+var intentosPorMinuto = builder.Configuration.GetValue<int>(
+    "InicioDeSesion:IntentosPorMinuto", 5);
+
+builder.Services.AddRateLimiter(opciones =>
+{
+    opciones.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    opciones.AddPolicy("inicio-de-sesion", contexto =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: contexto.Connection.RemoteIpAddress
+                ?.ToString() ?? "desconocida",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = intentosPorMinuto,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    opciones.OnRejected = async (contexto, cancelacion) =>
+    {
+        await contexto.HttpContext.Response.WriteAsJsonAsync(
+            new ErrorRespuesta(
+                "Demasiados intentos. Espere un minuto y vuelva a intentar."),
+            cancellationToken: cancelacion);
+    };
+});
 
 builder.Services.AddDbContext<CpcContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("CpcConexion")));
@@ -107,6 +138,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(opciones => opciones.SwaggerEndpoint("/openapi/v1.json", "SistemaCPC API"));
 }
+
+app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

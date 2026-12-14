@@ -6,6 +6,7 @@ using SistemaCPC.Api.Data;
 using SistemaCPC.Api.Dtos;
 using SistemaCPC.Api.Models;
 using SistemaCPC.Api.Seguridad;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace SistemaCPC.Api.Controllers;
 
@@ -24,10 +25,12 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("inicio-de-sesion")]
     [EndpointSummary("CU-01: iniciar sesión y obtener el token (dura 15 minutos)")]
     [ProducesResponseType<LoginRespuesta>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ErrorRespuesta>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<LoginRespuesta>> Login(LoginSolicitud solicitud)
     {
         var usuario = await _context.Usuarios
