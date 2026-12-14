@@ -49,6 +49,23 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 var app = builder.Build();
 
+app.Use(async (contexto, siguiente) =>
+{
+    contexto.Response.OnStarting(() =>
+    {
+        var encabezados = contexto.Response.Headers;
+
+        encabezados["X-Content-Type-Options"] = "nosniff";
+        encabezados["X-Frame-Options"] = "DENY";
+        encabezados["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        encabezados["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+
+        return Task.CompletedTask;
+    });
+
+    await siguiente();
+});
+
 app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())

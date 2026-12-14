@@ -114,6 +114,17 @@ builder.Services.AddScoped<IServicioPagos>(sp => sp.GetRequiredService<ServicioC
 builder.Services.AddScoped<IExportador, ExportadorExcel>();
 
 var app = builder.Build();
+app.Use(async (contexto, siguiente) =>
+{
+    contexto.Response.OnStarting(() =>
+    {
+        contexto.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+        return Task.CompletedTask;
+    });
+
+    await siguiente();
+});
 
 using (var scope = app.Services.CreateScope())
 {
