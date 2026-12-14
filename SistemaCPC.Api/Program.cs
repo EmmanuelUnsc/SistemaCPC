@@ -60,7 +60,8 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IntentosDeIngreso>();
 
 builder.Services.AddDbContext<CpcContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("CpcConexion")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CpcConexion"),
+        sql => sql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 builder.Services.AddScoped<ServicioBitacora>();
 
 // Patrón Singleton
