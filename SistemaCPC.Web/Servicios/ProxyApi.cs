@@ -5,6 +5,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using SistemaCPC.Web.Models;
+using SistemaCPC.Web.Seguridad;
 
 namespace SistemaCPC.Web.Servicios;
 
@@ -89,24 +90,57 @@ public class ProxyApi
         return api;
     }
 
-    private async Task<string> Renovar(string token, ClaimsPrincipal usuario)
+    private async Task<string> Renovar(
+    string token, ClaimsPrincipal usuario)
     {
         var api = _clientes.CreateClient("Api");
-        api.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        var respuesta = await api.PostAsync("api/auth/renovar", null);
+
+        api.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+
+        var respuesta = await api.PostAsync(
+            "api/auth/renovar", null);
 
         if (!respuesta.IsSuccessStatusCode)
         {
             throw new SesionVencidaException();
         }
 
-        var renovado = (await respuesta.Content.ReadFromJsonAsync<LoginRespuesta>())!;
-        var claims = usuario.Claims.Where(c => c.Type != "Token" && c.Type != "TokenVence").ToList();
-        claims.AddRange(ClaimsDelToken(renovado));
+        var renovado =
+            await respuesta.Content.ReadFromJsonAsync<LoginRespuesta>();
 
-        var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+        if (renovado == null)
+        {
+            throw new SesionVencidaException();
+        }
+
+        var roles = RolesDelToken.Leer(renovado.Token);
+
+        if (roles.Count == 0)
+        {
+            throw new SesionVencidaException();
+        }
+
+        var claims = usuario.Claims
+            .Where(c => c.Type != "Token"
+                     && c.Type != "TokenVence"
+                     && c.Type != ClaimTypes.Role)
+            .ToList();
+
+        claims.AddRange(ClaimsDelToken(renovado));
+        claims.AddRange(roles);
+
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity(
+                claims,
+                CookieAuthenticationDefaults.AuthenticationScheme));
+
         var contexto = _contexto.HttpContext!;
-        await contexto.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+        await contexto.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal);
+
         contexto.User = principal;
 
         return renovado.Token;
