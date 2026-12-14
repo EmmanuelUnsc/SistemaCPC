@@ -183,6 +183,8 @@ namespace SistemaCPC.Api.Data.Migrations
 
                     b.HasIndex("CarreraId");
 
+                    b.HasIndex("Fecha");
+
                     b.HasIndex("ModalidadId");
 
                     b.HasIndex("NumeroOficio")
@@ -275,6 +277,8 @@ namespace SistemaCPC.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AfiliadoId");
+
+                    b.HasIndex("Fecha");
 
                     b.HasIndex("NumeroRecibo")
                         .IsUnique();

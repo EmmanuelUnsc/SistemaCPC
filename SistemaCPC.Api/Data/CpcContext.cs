@@ -77,6 +77,9 @@ public class CpcContext : DbContext
         modelBuilder.Entity<Carrera>().HasIndex(c => c.Nombre).IsUnique();
         modelBuilder.Entity<Modalidad>().HasIndex(m => m.Nombre).IsUnique();
         modelBuilder.Entity<Defensa>().HasIndex(d => d.NumeroOficio).IsUnique();
+        // Los reportes filtran las defensas y ordenan los pagos por fecha.
+        modelBuilder.Entity<Defensa>().HasIndex(d => d.Fecha);
+        modelBuilder.Entity<Pago>().HasIndex(p => p.Fecha);
 
         modelBuilder.Entity<Defensa>()
             .HasOne(d => d.Universidad)
