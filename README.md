@@ -339,3 +339,5 @@ observación) y en el pago (detalle y universidad). El número de oficio de la d
   - Sprint 4: cambio obligatorio de la contraseña inicial, límite de intentos de ingreso por usuario, bitácora en la misma
     transacción que el cambio, protección contra el doble envío, confirmación antes de las acciones que no se deshacen,
     errores junto al campo sin perder lo escrito, pruebas automáticas, integración continua y despliegue.
+  - Directorio: Parámetros (aporte mensual, monto por defensa, umbral de inactividad y tope de defensas por mes); cada
+    cambio rige de inmediato y queda en la bitácora.

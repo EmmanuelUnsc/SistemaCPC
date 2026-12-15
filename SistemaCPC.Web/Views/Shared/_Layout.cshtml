@@ -70,6 +70,7 @@
                                 <li class="nav-item"><a class="@Activa("Catalogos")" asp-controller="Catalogos" asp-action="Index">Catálogos</a></li>
                                 <li class="nav-item"><a class="@Activa("Reportes")" asp-controller="Reportes" asp-action="Index">Reportes</a></li>
                                 <li class="nav-item"><a class="@Activa("Avisos")" asp-controller="Avisos" asp-action="Index">Avisos</a></li>
+                                <li class="nav-item"><a class="@Activa("Parametros")" asp-controller="Parametros" asp-action="Index">Parámetros</a></li>
                                 <li class="nav-item"><a class="@Activa("Ajustes")" asp-controller="Ajustes" asp-action="Index">@(User.IsInRole(Roles.Superadministrador) ? "Ajustes" : "Bitácora")</a></li>
                             }
                             @if (User.IsInRole(Roles.Afiliado))

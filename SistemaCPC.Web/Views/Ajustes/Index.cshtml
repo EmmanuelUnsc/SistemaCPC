@@ -2,6 +2,9 @@
 @{
     var superadministrador = User.IsInRole(Roles.Superadministrador);
     ViewData["Title"] = superadministrador ? "Registrar ajuste" : "Bitácora";
+    // El umbral (cuotas) y el tope (defensas) no son montos: se muestran sin «Bs».
+    string Valor(RegistroBitacora registro, decimal valor) =>
+        registro.Motivo.StartsWith("Parámetro umbral") || registro.Motivo.StartsWith("Parámetro tope") ? valor.ToString("0") : Formato.Bs(valor);
 }
 
 @if (!superadministrador)
@@ -70,7 +73,7 @@ else
                 <tbody>
                     @foreach (var b in Model.Bitacora)
                     {
-                        <tr><td class="text-nowrap">@Formato.Fecha(b.Fecha)</td><td>@b.Usuario</td><td>@b.Motivo</td><td class="cpc-num">@Formato.Bs(b.ValorAnterior)</td><td class="cpc-num">@Formato.Bs(b.ValorNuevo)</td></tr>
+                        <tr><td class="text-nowrap">@Formato.Fecha(b.Fecha)</td><td>@b.Usuario</td><td>@b.Motivo</td><td class="cpc-num">@Valor(b, b.ValorAnterior)</td><td class="cpc-num">@Valor(b, b.ValorNuevo)</td></tr>
                     }
                 </tbody>
             </table>

@@ -1,0 +1,38 @@
+@model ParametrosDatos?
+@{
+    ViewData["Title"] = "Parámetros";
+}
+
+<div class="cpc-encabezado">
+    <div>
+        <h1>Parámetros del sistema</h1>
+        <p>Valores que usan los cálculos de deuda, estado, saldo de los tribunales y el aviso del tope de defensas.</p>
+    </div>
+</div>
+
+@if (Model != null)
+{
+    <form asp-action="Guardar" method="post" class="cpc-panel row g-3 mx-0">
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-aporte">Aporte mensual (Bs)</label>
+            <input class="form-control" id="f-aporte" name="aporteMensual" inputmode="decimal" value="@Model.AporteMensual.ToString("0.##")" required />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-defensa">Monto por defensa (Bs)</label>
+            <input class="form-control" id="f-defensa" name="montoPorDefensa" inputmode="decimal" value="@Model.MontoPorDefensa.ToString("0.##")" required />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-umbral">Umbral de inactividad (cuotas)</label>
+            <input type="number" class="form-control" id="f-umbral" name="umbralInactividad" min="1" max="120" value="@Model.UmbralInactividad" required />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="f-tope">Tope de defensas por mes</label>
+            <input type="number" class="form-control" id="f-tope" name="topeDefensasMes" min="0" max="100" value="@Model.TopeDefensasMes" required aria-describedby="ayuda-tope" />
+            <div class="form-text" id="ayuda-tope">0 = sin tope. Al pasarlo, la defensa se registra igual con un aviso (RF-34).</div>
+        </div>
+        <div class="col-12">
+            <p class="cpc-ayuda mt-0 mb-3">Los cambios rigen de inmediato para todos y cada uno queda en la bitácora con el valor anterior y el nuevo.</p>
+            <button type="submit" class="btn btn-primary">Guardar parámetros</button>
+        </div>
+    </form>
+}
