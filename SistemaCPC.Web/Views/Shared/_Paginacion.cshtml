@@ -1,0 +1,25 @@
+@model Paginacion
+@{
+    var primera = Math.Max(1, Math.Min(Model.Pagina - 2, Model.Paginas - 4));
+    var ultima = Math.Min(Model.Paginas, primera + 4);
+    string Clase(bool desactivada) => desactivada ? "page-item disabled" : "page-item";
+}
+
+<div class="cpc-panel-pie">
+    <p class="text-muted small">Afiliados @Model.Desde a @Model.Hasta de @Model.Total.</p>
+    @if (Model.Paginas > 1)
+    {
+        <nav aria-label="Páginas">
+            <ul class="pagination pagination-sm mb-0">
+                <li class="@Clase(Model.Pagina == 1)"><a class="page-link" asp-action="@Model.Accion" asp-route-pagina="1">Primera</a></li>
+                <li class="@Clase(Model.Pagina == 1)"><a class="page-link" asp-action="@Model.Accion" asp-route-pagina="@(Model.Pagina - 1)">Anterior</a></li>
+                @for (var i = primera; i <= ultima; i++)
+                {
+                    <li class="page-item @(i == Model.Pagina ? "active" : "")"><a class="page-link" asp-action="@Model.Accion" asp-route-pagina="@i">@i</a></li>
+                }
+                <li class="@Clase(Model.Pagina == Model.Paginas)"><a class="page-link" asp-action="@Model.Accion" asp-route-pagina="@(Model.Pagina + 1)">Siguiente</a></li>
+                <li class="@Clase(Model.Pagina == Model.Paginas)"><a class="page-link" asp-action="@Model.Accion" asp-route-pagina="@Model.Paginas">Última</a></li>
+            </ul>
+        </nav>
+    }
+</div>

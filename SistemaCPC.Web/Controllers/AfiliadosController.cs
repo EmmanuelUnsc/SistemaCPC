@@ -16,8 +16,6 @@ public class AfiliadosController : Controller
         _api = api;
     }
 
-    private const int PorPagina = 20;
-
     public async Task<IActionResult> Index(int pagina = 1, string? registro = null, string? buscar = null)
     {
         if (!string.IsNullOrWhiteSpace(buscar))
@@ -35,19 +33,11 @@ public class AfiliadosController : Controller
         ViewData["Registro"] = registro;
         var todos = afiliados.Datos ?? new();
 
+        // Si hay un afiliado elegido, se abre la página donde está.
         var posicion = string.IsNullOrEmpty(registro) ? -1 : todos.FindIndex(a => a.Registro == registro);
-        if (posicion >= 0)
-        {
-            pagina = posicion / PorPagina + 1;
-        }
-
-        var paginas = Math.Max(1, (int)Math.Ceiling(todos.Count / (double)PorPagina));
-        pagina = Math.Clamp(pagina, 1, paginas);
-        ViewData["Pagina"] = pagina;
-        ViewData["Paginas"] = paginas;
-        ViewData["Total"] = todos.Count;
-        ViewData["Desde"] = todos.Count == 0 ? 0 : (pagina - 1) * PorPagina + 1;
-        return View(todos.Skip((pagina - 1) * PorPagina).Take(PorPagina).ToList());
+        var paginacion = Paginacion.Crear(todos.Count, posicion >= 0 ? posicion / Paginacion.Tamano + 1 : pagina, nameof(Index));
+        ViewData["Paginacion"] = paginacion;
+        return View(paginacion.Tomar(todos));
     }
 
     [HttpPost]

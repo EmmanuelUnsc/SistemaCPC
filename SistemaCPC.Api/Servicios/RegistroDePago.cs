@@ -22,7 +22,7 @@ public abstract class RegistroDePago
     protected abstract Task<Pago> CrearRecibo();
 
     // Template Method: operación gancho
-    protected virtual DateOnly FechaDelPago() => DateOnly.FromDateTime(DateTime.Today);
+    protected virtual DateOnly FechaDelPago() => Fechas.Hoy;
 
     // Patrón Template Method: método plantilla
     public async Task<Pago> Registrar(Afiliado afiliado, int mesesCubiertos)
@@ -54,7 +54,7 @@ public abstract class RegistroDePago
         }
 
         var aporte = _parametros.AporteMensual;
-        var deuda = afiliado.CalcularDeuda(aporte, DateOnly.FromDateTime(DateTime.Today));
+        var deuda = afiliado.CalcularDeuda(aporte, Fechas.Hoy);
 
         if (deuda <= 0)
         {

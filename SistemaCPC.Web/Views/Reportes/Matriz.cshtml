@@ -1,21 +1,11 @@
 @model PantallaReporte
 @{
     ViewData["Title"] = "Matriz de afiliados";
-    var pagina = (int)(ViewData["Pagina"] ?? 1);
-    var paginas = (int)(ViewData["Paginas"] ?? 1);
-    var desde = (int)(ViewData["Desde"] ?? 0);
-    var primera = Math.Max(1, Math.Min(pagina - 2, paginas - 4));
-    var ultima = Math.Min(paginas, primera + 4);
 }
 
 <partial name="_Menu" />
 
 <h1>Generar reportes: matriz de afiliados</h1>
-
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
 
 @if (Model.Reporte is { } reporte)
 {
@@ -40,23 +30,6 @@
                 </tbody>
             </table>
         </div>
-        <div class="cpc-panel-pie">
-            <p class="text-muted small">Afiliados @desde a @(desde + reporte.Filas.Count - 1) de @ViewData["Total"].</p>
-            @if (paginas > 1)
-            {
-                <nav aria-label="Páginas de la matriz">
-                    <ul class="pagination pagination-sm mb-0">
-                        <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="1">Primera</a></li>
-                        <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@(pagina - 1)">Anterior</a></li>
-                        @for (var i = primera; i <= ultima; i++)
-                        {
-                            <li class="page-item @(i == pagina ? "active" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@i">@i</a></li>
-                        }
-                        <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@(pagina + 1)">Siguiente</a></li>
-                        <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Matriz" asp-route-pagina="@paginas">Última</a></li>
-                    </ul>
-                </nav>
-            }
-        </div>
+        <partial name="_Paginacion" model="@(ViewData["Paginacion"])" />
     </section>
 }

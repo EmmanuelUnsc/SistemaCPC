@@ -8,11 +8,6 @@
 
 <h1>Generar reportes: afiliados por estado</h1>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (Model.Reporte is { } reporte)
 {
     var resumen = estados

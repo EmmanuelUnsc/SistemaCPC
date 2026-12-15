@@ -26,7 +26,7 @@ public class ServicioAjustes : IServicioAjustes
     public async Task<Ajuste> Registrar(Ajuste ajuste, Afiliado afiliado, string usuario)
     {
         ajuste.AfiliadoId = afiliado.Id;
-        ajuste.Fecha = DateOnly.FromDateTime(DateTime.Today);
+        ajuste.Fecha = Fechas.Hoy;
         afiliado.Ajustes.Add(ajuste);
         await _context.SaveChangesAsync();
         return ajuste;

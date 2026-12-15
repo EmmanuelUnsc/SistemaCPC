@@ -31,7 +31,6 @@ public abstract class ConstructorReporte
     protected readonly CpcContext Context;
     protected readonly ParametrosSistema Parametros;
     protected readonly Reporte Reporte = new();
-    protected readonly DateOnly Hoy = DateOnly.FromDateTime(DateTime.Today);
 
     protected ConstructorReporte(CpcContext context, ParametrosSistema parametros)
     {

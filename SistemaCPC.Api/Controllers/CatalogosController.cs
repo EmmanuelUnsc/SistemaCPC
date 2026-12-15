@@ -266,12 +266,10 @@ public class CatalogosController : ControllerBase
 
     private static void CopiarDatos(Universidad universidad, UniversidadSolicitud solicitud)
     {
-        universidad.Direccion = Limpiar(solicitud.Direccion);
-        universidad.Autoridad = Limpiar(solicitud.Autoridad);
-        universidad.Cargo = Limpiar(solicitud.Cargo);
+        universidad.Direccion = Texto.Limpiar(solicitud.Direccion);
+        universidad.Autoridad = Texto.Limpiar(solicitud.Autoridad);
+        universidad.Cargo = Texto.Limpiar(solicitud.Cargo);
     }
-
-    private static string? Limpiar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 
     private static UniversidadRespuesta RespuestaUniversidad(Universidad u, int defensas) =>
         new(u.Id, u.Nombre, u.Direccion, u.Autoridad, u.Cargo, defensas);

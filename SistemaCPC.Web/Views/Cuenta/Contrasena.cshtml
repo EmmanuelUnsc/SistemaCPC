@@ -11,13 +11,6 @@
     </div>
 }
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">
-        @ViewData["Error"]
-    </div>
-}
-
 <form asp-action="Contrasena"
       method="post"
       class="cpc-panel cpc-formulario-corto">

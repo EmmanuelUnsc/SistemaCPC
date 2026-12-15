@@ -145,7 +145,7 @@ public class DefensasController : ControllerBase
             return Conflict(new ErrorRespuesta("La defensa ya está pagada."));
         }
 
-        if (solicitud.Fecha > DateOnly.FromDateTime(DateTime.Today))
+        if (solicitud.Fecha > Fechas.Hoy)
         {
             return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy.", nameof(solicitud.Fecha)));
         }
@@ -226,17 +226,15 @@ public class DefensasController : ControllerBase
         defensa.UniversidadId = s.UniversidadId!.Value;
         defensa.Carta = (s.Carta ?? string.Empty).Trim();
         defensa.Fecha = s.Fecha!.Value;
-        defensa.OficioUniversidad = Limpiar(s.OficioUniversidad);
+        defensa.OficioUniversidad = Texto.Limpiar(s.OficioUniversidad);
         defensa.FechaRecepcion = s.FechaRecepcion;
-        defensa.Estudiante = Limpiar(s.Estudiante);
+        defensa.Estudiante = Texto.Limpiar(s.Estudiante);
         defensa.CarreraId = s.CarreraId;
         defensa.ModalidadId = s.ModalidadId;
         defensa.Hora = s.Hora;
-        defensa.Direccion = Limpiar(s.Direccion);
-        defensa.Aula = Limpiar(s.Aula);
+        defensa.Direccion = Texto.Limpiar(s.Direccion);
+        defensa.Aula = Texto.Limpiar(s.Aula);
     }
-
-    private static string? Limpiar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 
     private static DefensaRespuesta Respuesta(Defensa d) =>
         new(d.Id, d.NumeroOficio, d.UniversidadId, d.Universidad!.Nombre, d.Carta, d.Fecha, d.Afiliado!.Registro,

@@ -49,7 +49,7 @@ public class AjustesController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         var ajuste = new Ajuste

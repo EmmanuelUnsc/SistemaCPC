@@ -20,15 +20,13 @@ public class EstadoDeCuenta
         _parametros = parametros;
     }
 
-    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
-
     public ResumenAfiliado Resumir(Afiliado afiliado)
     {
         var aporte = _parametros.AporteMensual;
         return new ResumenAfiliado(
-            afiliado.ObtenerEstado(_parametros.UmbralInactividad, aporte, Hoy),
-            afiliado.MesesAdeudados(aporte, Hoy),
-            afiliado.CalcularDeuda(aporte, Hoy));
+            afiliado.ObtenerEstado(_parametros.UmbralInactividad, aporte, Fechas.Hoy),
+            afiliado.MesesAdeudados(aporte, Fechas.Hoy),
+            afiliado.CalcularDeuda(aporte, Fechas.Hoy));
     }
 
     public async Task<EstadoCuentaRespuesta?> ObtenerEstado(string registro)
@@ -54,7 +52,7 @@ public class EstadoDeCuenta
             .ToList();
 
         var aporte = _parametros.AporteMensual;
-        var porAnio = afiliado.ListarMesesAdeudados(aporte, Hoy)
+        var porAnio = afiliado.ListarMesesAdeudados(aporte, Fechas.Hoy)
             .GroupBy(m => m.Mes.Year)
             .Select(g => new AnioAdeudado(g.Key, g.Select(m => NombreDelMes(m.Mes)).ToList(), g.Sum(m => m.Monto)))
             .ToList();

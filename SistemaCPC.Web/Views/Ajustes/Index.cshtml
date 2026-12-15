@@ -27,11 +27,6 @@ else
     </form>
 }
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (superadministrador && Model.Afiliado is { } afiliado)
 {
     <partial name="_FichaAfiliado" model="@(new FichaAfiliado(afiliado.Deuda, $"{afiliado.Nombre} ({afiliado.Registro})"))" />

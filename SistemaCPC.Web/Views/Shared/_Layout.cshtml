@@ -99,6 +99,11 @@
         {
             <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
         }
+        @* Error de la pantalla (la API no respondió lo que se pidió); el de inicio de sesión lo muestra su propia vista. *@
+        @if (ViewData["Error"] != null && conSesion)
+        {
+            <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
+        }
         @RenderBody()
     </main>
 

@@ -3,11 +3,6 @@
     ViewData["Title"] = "Afiliados";
     var hoy = DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd");
     string Iso(DateOnly? fecha) => fecha?.ToString("yyyy-MM-dd") ?? string.Empty;
-    var pagina = (int)(ViewData["Pagina"] ?? 1);
-    var paginas = (int)(ViewData["Paginas"] ?? 1);
-    var desde = (int)(ViewData["Desde"] ?? 0);
-    var primera = Math.Max(1, Math.Min(pagina - 2, paginas - 4));
-    var ultima = Math.Min(paginas, primera + 4);
     var ficha = ViewData["Ficha"] as AfiliadoDatos;
     var seleccionado = ViewData["Registro"] as string;
 }
@@ -57,11 +52,6 @@
     </section>
 }
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 <section class="cpc-panel">
     <div class="table-responsive cpc-desliza">
         <table class="table table-sm seleccionable align-middle">
@@ -104,24 +94,7 @@
             </tbody>
         </table>
     </div>
-    <div class="cpc-panel-pie">
-        <p class="text-muted small">Afiliados @desde a @(desde + Model.Count - 1) de @ViewData["Total"].</p>
-        @if (paginas > 1)
-        {
-            <nav aria-label="Páginas de afiliados">
-                <ul class="pagination pagination-sm mb-0">
-                    <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-pagina="1">Primera</a></li>
-                    <li class="page-item @(pagina == 1 ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-pagina="@(pagina - 1)">Anterior</a></li>
-                    @for (var i = primera; i <= ultima; i++)
-                    {
-                        <li class="page-item @(i == pagina ? "active" : "")"><a class="page-link" asp-action="Index" asp-route-pagina="@i">@i</a></li>
-                    }
-                    <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-pagina="@(pagina + 1)">Siguiente</a></li>
-                    <li class="page-item @(pagina == paginas ? "disabled" : "")"><a class="page-link" asp-action="Index" asp-route-pagina="@paginas">Última</a></li>
-                </ul>
-            </nav>
-        }
-    </div>
+    <partial name="_Paginacion" model="@(ViewData["Paginacion"])" />
     <p class="cpc-ayuda">Toque una fila para editar a ese afiliado o darlo de baja.</p>
 </section>
 </div>
@@ -279,13 +252,7 @@
         const etiquetaPestana = document.querySelector("[data-etiqueta-pestana]");
 
         function mostrar(pestana) {
-            document.querySelectorAll("[data-panel]").forEach(panel =>
-                panel.hidden = !panel.dataset.panel.split(" ").includes(pestana));
-            document.querySelectorAll(".cpc-pestanas .nav-link").forEach(boton => {
-                const activa = boton.dataset.pestana === pestana;
-                boton.classList.toggle("active", activa);
-                if (activa) boton.setAttribute("aria-current", "page"); else boton.removeAttribute("aria-current");
-            });
+            cpcMostrarPestana(pestana);
             document.getElementById("f-contrasena").required = pestana === "nuevo";
             window.scrollTo({ top: 0, behavior: "smooth" });
         }

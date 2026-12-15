@@ -66,7 +66,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         return await RespuestaAsync(afiliado);
@@ -82,7 +82,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         return afiliado.Pagos
@@ -149,7 +149,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         if (afiliado.FechaAfiliacion != solicitud.FechaAfiliacion || afiliado.FechaInicioCobro != solicitud.FechaInicioCobro)
@@ -206,7 +206,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         if (afiliado.Pagos.Count > 0 || afiliado.Defensas.Count > 0 || afiliado.Ajustes.Count > 0)
@@ -231,7 +231,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         if (afiliado.FechaBaja != null)
@@ -241,7 +241,7 @@ public class AfiliadosController : ControllerBase
 
         var fecha = solicitud.Fecha!.Value;
 
-        if (fecha < afiliado.FechaAfiliacion || fecha > Hoy)
+        if (fecha < afiliado.FechaAfiliacion || fecha > Fechas.Hoy)
         {
             return BadRequest(new ErrorRespuesta("La fecha de baja debe estar entre la afiliación y hoy.", nameof(solicitud.Fecha)));
         }
@@ -286,7 +286,7 @@ public class AfiliadosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         var guardada = await _context.FotosAfiliados.FindAsync(afiliado.Id);
@@ -321,11 +321,9 @@ public class AfiliadosController : ControllerBase
         return File(foto.Datos, foto.Tipo);
     }
 
-    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
-
     private static ErrorRespuesta? ValidarFechas(DateOnly afiliacion, DateOnly inicioCobro)
     {
-        if (afiliacion > Hoy)
+        if (afiliacion > Fechas.Hoy)
         {
             return new ErrorRespuesta("La fecha de afiliación no puede ser posterior a hoy.", nameof(AfiliadoSolicitud.FechaAfiliacion));
         }
@@ -338,22 +336,20 @@ public class AfiliadosController : ControllerBase
 
     private static void CopiarDatosAdicionales(Afiliado afiliado, DatosAdicionalesAfiliado datos)
     {
-        afiliado.Genero = Limpiar(datos.Genero);
-        afiliado.Telefono = Limpiar(datos.Telefono);
+        afiliado.Genero = Texto.Limpiar(datos.Genero);
+        afiliado.Telefono = Texto.Limpiar(datos.Telefono);
         afiliado.FechaNacimiento = datos.FechaNacimiento;
-        afiliado.Correo = Limpiar(datos.Correo);
-        afiliado.Profesion = Limpiar(datos.Profesion);
-        afiliado.UniversidadEgreso = Limpiar(datos.UniversidadEgreso);
-        afiliado.Titulos = Limpiar(datos.Titulos);
-        afiliado.Grado = Limpiar(datos.Grado);
-        afiliado.Documentacion = Limpiar(datos.Documentacion);
-        afiliado.TribunalCarrera = Limpiar(datos.TribunalCarrera);
-        afiliado.TribunalUniversidad = Limpiar(datos.TribunalUniversidad);
+        afiliado.Correo = Texto.Limpiar(datos.Correo);
+        afiliado.Profesion = Texto.Limpiar(datos.Profesion);
+        afiliado.UniversidadEgreso = Texto.Limpiar(datos.UniversidadEgreso);
+        afiliado.Titulos = Texto.Limpiar(datos.Titulos);
+        afiliado.Grado = Texto.Limpiar(datos.Grado);
+        afiliado.Documentacion = Texto.Limpiar(datos.Documentacion);
+        afiliado.TribunalCarrera = Texto.Limpiar(datos.TribunalCarrera);
+        afiliado.TribunalUniversidad = Texto.Limpiar(datos.TribunalUniversidad);
         afiliado.TallerAprobado = datos.TallerAprobado;
-        afiliado.ObservacionTribunal = Limpiar(datos.ObservacionTribunal);
+        afiliado.ObservacionTribunal = Texto.Limpiar(datos.ObservacionTribunal);
     }
-
-    private static string? Limpiar(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
 
     private IQueryable<Afiliado> ConDatosDeCuenta() =>
         _context.Afiliados.Include(a => a.Pagos).Include(a => a.Ajustes);

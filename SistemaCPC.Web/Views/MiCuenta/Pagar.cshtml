@@ -10,11 +10,6 @@
 
 <h1>Pagar aportes</h1>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (Model != null)
 {
     <partial name="_FichaAfiliado" model="@(new FichaAfiliado(Model.Deuda, MesesAdeudados: Model.MesesAdeudados, AporteMensual: Model.AporteMensual))" />

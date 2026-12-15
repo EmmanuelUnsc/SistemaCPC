@@ -32,7 +32,7 @@ public class AvisosController : ControllerBase
     [HttpGet("vigentes")]
     [EndpointSummary("RF-22: avisos que vencen hoy o después (cualquier usuario con sesión)")]
     [ProducesResponseType<List<AvisoRespuesta>>(StatusCodes.Status200OK)]
-    public Task<List<AvisoRespuesta>> ListarVigentes() => Respuestas(_context.Avisos.Where(a => a.FechaVencimiento >= Hoy));
+    public Task<List<AvisoRespuesta>> ListarVigentes() => Respuestas(_context.Avisos.Where(a => a.FechaVencimiento >= Fechas.Hoy));
 
     [Authorize(Roles = Roles.Directorio)]
     [HttpPost]
@@ -41,7 +41,7 @@ public class AvisosController : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<AvisoRespuesta>> Publicar(AvisoSolicitud solicitud)
     {
-        if (solicitud.FechaVencimiento < Hoy)
+        if (solicitud.FechaVencimiento < Fechas.Hoy)
         {
             return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy.", nameof(solicitud.FechaVencimiento)));
         }
@@ -51,7 +51,7 @@ public class AvisosController : ControllerBase
 
         var aviso = new Aviso
         {
-            Titulo = solicitud.Titulo.Trim(), Mensaje = solicitud.Mensaje.Trim(), FechaPublicacion = Hoy,
+            Titulo = solicitud.Titulo.Trim(), Mensaje = solicitud.Mensaje.Trim(), FechaPublicacion = Fechas.Hoy,
             FechaVencimiento = solicitud.FechaVencimiento!.Value, MiembroDirectorioId = miembro.Id
         };
         _context.Avisos.Add(aviso);
@@ -76,7 +76,7 @@ public class AvisosController : ControllerBase
             return NotFound(new ErrorRespuesta("No existe un aviso con ese identificador."));
         }
 
-        if (solicitud.FechaVencimiento < Hoy)
+        if (solicitud.FechaVencimiento < Fechas.Hoy)
         {
             return BadRequest(new ErrorRespuesta("La fecha de vencimiento no puede ser anterior a hoy.", nameof(solicitud.FechaVencimiento)));
         }
@@ -109,8 +109,6 @@ public class AvisosController : ControllerBase
 
         return NoContent();
     }
-
-    private static DateOnly Hoy => DateOnly.FromDateTime(DateTime.Today);
 
     private static Task<List<AvisoRespuesta>> Respuestas(IQueryable<Aviso> avisos) =>
         avisos

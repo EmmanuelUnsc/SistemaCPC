@@ -13,11 +13,6 @@
 
 <h1 data-encabezado>Registrar defensa</h1>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (TempData["Advertencia"] != null)
 {
     <div class="alert alert-warning" role="status">@TempData["Advertencia"]</div>
@@ -226,12 +221,7 @@
         }
 
         function mostrar(pestana) {
-            document.querySelectorAll("[data-panel]").forEach(panel => panel.hidden = panel.dataset.panel !== pestana);
-            document.querySelectorAll(".cpc-pestanas button.nav-link").forEach(boton => {
-                const activa = boton.dataset.pestana === pestana;
-                boton.classList.toggle("active", activa);
-                if (activa) boton.setAttribute("aria-current", "page"); else boton.removeAttribute("aria-current");
-            });
+            cpcMostrarPestana(pestana);
             encabezado.textContent = pestana === "corregir" ? "Corregir defensa" : "Registrar defensa";
             nuevaDefensa();
             formulario.hidden = pestana === "corregir";

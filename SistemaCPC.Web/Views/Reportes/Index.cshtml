@@ -27,11 +27,6 @@
     </div>
 </form>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (Model.Reporte is { } reporte)
 {
     var porTribunal = reporte.Filas

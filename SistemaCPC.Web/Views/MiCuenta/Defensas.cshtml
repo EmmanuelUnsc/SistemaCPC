@@ -5,11 +5,6 @@
 
 <h1>Mis defensas como tribunal</h1>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 @if (Model != null)
 {
     var porPagar = Model.Defensas.Where(d => d.Estado == "PorPagar").ToList();

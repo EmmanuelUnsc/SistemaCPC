@@ -9,7 +9,6 @@ namespace SistemaCPC.Web.Controllers;
 [Authorize(Roles = Roles.Directorio)]
 public class ReportesController : Controller
 {
-    private const int PorPagina = 20;
     private const string FechasInvertidas = "La fecha «Desde» no puede ser posterior a «Hasta».";
 
     private readonly ProxyApi _api;
@@ -48,17 +47,12 @@ public class ReportesController : Controller
         var reporte = await _api.Obtener<ReporteDatos>("api/reportes/matriz");
         ViewData["Error"] = reporte.Error;
         var filas = reporte.Datos?.Filas ?? new();
-
-        var paginas = Math.Max(1, (int)Math.Ceiling(filas.Count / (double)PorPagina));
-        pagina = Math.Clamp(pagina, 1, paginas);
-        ViewData["Pagina"] = pagina;
-        ViewData["Paginas"] = paginas;
-        ViewData["Total"] = filas.Count;
-        ViewData["Desde"] = filas.Count == 0 ? 0 : (pagina - 1) * PorPagina + 1;
+        var paginacion = Paginacion.Crear(filas.Count, pagina, nameof(Matriz));
+        ViewData["Paginacion"] = paginacion;
 
         if (reporte.Datos != null)
         {
-            reporte.Datos.Filas = filas.Skip((pagina - 1) * PorPagina).Take(PorPagina).ToList();
+            reporte.Datos.Filas = paginacion.Tomar(filas);
         }
 
         return View(new PantallaReporte { Reporte = reporte.Datos });

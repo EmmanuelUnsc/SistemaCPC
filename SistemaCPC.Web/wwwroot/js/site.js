@@ -21,6 +21,17 @@ function cpcModo(fila) {
     document.querySelectorAll("[data-solo-al-crear]").forEach(control => control.readOnly = editando);
 }
 
+// Pestañas: [data-panel="a b"] se ve solo en las pestañas a y b; los botones de .cpc-pestanas con data-pestana las eligen.
+function cpcMostrarPestana(pestana) {
+    document.querySelectorAll("[data-panel]").forEach(panel =>
+        panel.hidden = !panel.dataset.panel.split(" ").includes(pestana));
+    document.querySelectorAll(".cpc-pestanas [data-pestana]").forEach(boton => {
+        const activa = boton.dataset.pestana === pestana;
+        boton.classList.toggle("active", activa);
+        if (activa) boton.setAttribute("aria-current", "page"); else boton.removeAttribute("aria-current");
+    });
+}
+
 function cpcElegir(fila, bajar = true) {
     fila.closest("tbody").querySelectorAll("tr").forEach(f => f.classList.remove("seleccionada"));
     fila.classList.add("seleccionada");

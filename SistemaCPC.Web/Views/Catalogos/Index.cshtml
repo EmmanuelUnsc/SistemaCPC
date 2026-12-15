@@ -19,11 +19,6 @@
     </div>
 </div>
 
-@if (ViewData["Error"] != null)
-{
-    <div class="alert alert-danger" role="alert">@ViewData["Error"]</div>
-}
-
 <section class="cpc-panel">
     @if (esUniversidad ? Model.Universidades.Count == 0 : Model.Elementos.Count == 0)
     {

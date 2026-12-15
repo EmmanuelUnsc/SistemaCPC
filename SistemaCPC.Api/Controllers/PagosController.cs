@@ -77,7 +77,7 @@ public class PagosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         return afiliado.Pagos.OrderByDescending(p => p.Fecha).Select(Respuesta).ToList();
@@ -116,7 +116,7 @@ public class PagosController : ControllerBase
             return BadRequest(new ErrorRespuesta("Los recibos que empiezan con «P-» son de la plataforma; escriba el número del recibo físico.", nameof(solicitud.NumeroRecibo)));
         }
 
-        if (solicitud.Fecha > DateOnly.FromDateTime(DateTime.Today))
+        if (solicitud.Fecha > Fechas.Hoy)
         {
             return BadRequest(new ErrorRespuesta("La fecha del recibo no puede ser posterior a hoy.", nameof(solicitud.Fecha)));
         }
@@ -140,7 +140,7 @@ public class PagosController : ControllerBase
 
         if (afiliado == null)
         {
-            return NotFound(new ErrorRespuesta("No existe un afiliado con ese registro."));
+            return NotFound(new ErrorRespuesta(Mensajes.AfiliadoInexistente));
         }
 
         try
@@ -165,8 +165,8 @@ public class PagosController : ControllerBase
 
     private async Task GuardarDatosAdicionales(Pago pago, DatosAdicionalesPago datos)
     {
-        pago.Detalle = string.IsNullOrWhiteSpace(datos.Detalle) ? null : datos.Detalle.Trim();
-        pago.Universidad = string.IsNullOrWhiteSpace(datos.Universidad) ? null : datos.Universidad.Trim();
+        pago.Detalle = Texto.Limpiar(datos.Detalle);
+        pago.Universidad = Texto.Limpiar(datos.Universidad);
         await _context.SaveChangesAsync();
     }
 
